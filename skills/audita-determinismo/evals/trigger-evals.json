@@ -1,0 +1,26 @@
+{
+ "clear": [
+  {
+   "query": "Revisa mi skill, ¿está lista para compartir?",
+   "expect": true
+  },
+  {
+   "query": "Heredé esta skill y no sé si sirve",
+   "expect": true
+  },
+  {
+   "query": "Reescribe este paso que falla",
+   "expect": false
+  }
+ ],
+ "frontier": [
+  {
+   "query": "Antes de subir esta skill al equipo, ¿qué le falta?",
+   "expect": true
+  },
+  {
+   "query": "¿Esta skill pide lo correcto para mi negocio?",
+   "expect": false
+  }
+ ]
+}

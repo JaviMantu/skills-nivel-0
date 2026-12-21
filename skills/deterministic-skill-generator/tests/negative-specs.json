@@ -1,0 +1,568 @@
+[
+  {
+    "error_contains": "At least one ERROR case required",
+    "example": "brief",
+    "name": "no-negative-case",
+    "ops": [
+      {
+        "drop_status": "ERROR"
+      }
+    ]
+  },
+  {
+    "error_contains": "Case needs a result oracle",
+    "example": "brief",
+    "name": "status-only-oracle",
+    "ops": [
+      {
+        "path": [
+          "cases",
+          0,
+          "assertions"
+        ],
+        "value": [
+          {
+            "equals": "COMPLETE",
+            "ref": "state.status"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "no case proves an invalid judgment is rejected: draft",
+    "example": "brief",
+    "name": "judgment-rejection-untested",
+    "ops": [
+      {
+        "drop_case": "draft-rejected"
+      }
+    ]
+  },
+  {
+    "error_contains": "no case proves input_schema rejects bad input",
+    "example": "brief",
+    "name": "input-rejection-untested",
+    "ops": [
+      {
+        "drop_case": "missing-objective"
+      }
+    ]
+  },
+  {
+    "error_contains": "no case makes assert fail: ready",
+    "example": "brief",
+    "name": "assert-failure-untested",
+    "ops": [
+      {
+        "drop_case": "revision-blocks-output"
+      }
+    ]
+  },
+  {
+    "allow_code": true,
+    "error_contains": "no case makes code step fail: source-proof",
+    "example": "receipt",
+    "name": "code-failure-untested",
+    "ops": [
+      {
+        "drop_case": "wrong-source-hash"
+      }
+    ]
+  },
+  {
+    "allow_code": false,
+    "error_contains": "Trusted code requires --allow-code",
+    "example": "receipt",
+    "name": "code-without-opt-in",
+    "ops": []
+  },
+  {
+    "error_contains": "Case oracle failed",
+    "example": "brief",
+    "name": "wrong-oracle",
+    "ops": [
+      {
+        "path": [
+          "cases",
+          0,
+          "assertions",
+          0,
+          "equals"
+        ],
+        "value": "Otro título"
+      }
+    ]
+  },
+  {
+    "error_contains": "Cycle or missing dependency",
+    "example": "brief",
+    "name": "dependency-cycle",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          0,
+          "needs"
+        ],
+        "value": [
+          "review"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "steps[0] (draft): Unknown keys",
+    "example": "brief",
+    "name": "unknown-step-key",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          0,
+          "extra"
+        ],
+        "value": 1
+      }
+    ]
+  },
+  {
+    "error_contains": "steps[3] (markdown): Undeclared resource",
+    "example": "brief",
+    "name": "undeclared-resource",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          3,
+          "template"
+        ],
+        "value": "assets/missing.md"
+      }
+    ]
+  },
+  {
+    "error_contains": "Unsafe path",
+    "example": "brief",
+    "name": "unsafe-output-path",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          3,
+          "output"
+        ],
+        "value": "artifacts/../escape.md"
+      }
+    ]
+  },
+  {
+    "error_contains": "cases[0] (two-judgments-ready): Case needs a result oracle",
+    "example": "brief",
+    "name": "case-without-result-oracle-located",
+    "ops": [
+      {
+        "path": [
+          "cases",
+          0,
+          "assertions"
+        ],
+        "value": [
+          {
+            "equals": null,
+            "ref": "state.human_approval"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "dir": "tests/bypass/a",
+    "error_contains": "no case proves input_schema rejects bad input",
+    "name": "bypass-unrelated-error-closes-two-gates"
+  },
+  {
+    "dir": "tests/bypass/a2",
+    "error_contains": "no case proves input_schema rejects bad input",
+    "name": "bypass-decision-field-named-input"
+  },
+  {
+    "dir": "tests/bypass/b",
+    "error_contains": "Case needs a result oracle",
+    "name": "bypass-trivially-true-oracle"
+  },
+  {
+    "dir": "tests/bypass/b2",
+    "error_contains": "rejected: cp; no case makes assert fail: ready\"",
+    "name": "bypass-step-id-prefix-collision"
+  },
+  {
+    "error_contains": "Case needs a result oracle",
+    "example": "brief",
+    "name": "copy-only-oracle",
+    "ops": [
+      {
+        "path": [
+          "cases",
+          0,
+          "assertions"
+        ],
+        "value": [
+          {
+            "equals": 477,
+            "ref": "state.steps.style.bytes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "specific oracle",
+    "example": "brief",
+    "name": "weak-error-oracle",
+    "ops": [
+      {
+        "path": [
+          "cases",
+          2,
+          "error_contains"
+        ],
+        "value": "e"
+      }
+    ]
+  },
+  {
+    "error_contains": "Description must not contain < or >",
+    "example": "brief",
+    "name": "description-angle-brackets",
+    "ops": [
+      {
+        "path": [
+          "description"
+        ],
+        "value": "Draft a <b>reviewed</b> classroom activity from a source excerpt. Use when a draft must pass review before output."
+      }
+    ]
+  },
+  {
+    "error_contains": "Description too short to trigger",
+    "example": "brief",
+    "name": "description-too-short",
+    "ops": [
+      {
+        "path": [
+          "description"
+        ],
+        "value": "Drafts briefs."
+      }
+    ]
+  },
+  {
+    "error_contains": "Description must differ from purpose",
+    "example": "brief",
+    "name": "description-equals-purpose",
+    "ops": [
+      {
+        "path": [
+          "purpose"
+        ],
+        "value": "Drafts a short source-grounded classroom activity, gets it reviewed, then renders Markdown and HTML. Use when a draft must pass an explicit review before any output exists."
+      }
+    ]
+  },
+  {
+    "error_contains": "Missing keys: ['activation']",
+    "example": "brief",
+    "name": "missing-activation",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "activation"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "activation: should_trigger needs at least 3",
+    "example": "brief",
+    "name": "activation-too-few",
+    "ops": [
+      {
+        "path": [
+          "activation",
+          "should_trigger"
+        ],
+        "value": [
+          "one",
+          "two"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "A query cannot both trigger and not trigger",
+    "example": "brief",
+    "name": "activation-overlap",
+    "ops": [
+      {
+        "path": [
+          "activation",
+          "should_not_trigger",
+          0
+        ],
+        "value": "Draft a classroom activity from this source excerpt and have it reviewed before publishing"
+      }
+    ]
+  },
+  {
+    "error_contains": "Unsupported spec format",
+    "example": "brief",
+    "name": "old-spec-format",
+    "ops": [
+      {
+        "path": [
+          "format"
+        ],
+        "value": 1
+      }
+    ]
+  },
+  {
+    "error_contains": "Destination folder must equal spec name",
+    "example": "brief",
+    "name": "destination-name-mismatch",
+    "ops": [],
+    "out_name": "other-name"
+  },
+  {
+    "allow_code": true,
+    "error_contains": "Missing keys: ['review']",
+    "example": "receipt",
+    "name": "code-without-review",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "steps",
+          0,
+          "review"
+        ]
+      }
+    ]
+  },
+  {
+    "allow_code": true,
+    "error_contains": "Code step needs a review record",
+    "example": "receipt",
+    "name": "code-review-not-a-reference",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          0,
+          "review"
+        ],
+        "value": "extensions/source-proof.py"
+      }
+    ]
+  },
+  {
+    "error_contains": "Unresolved intake judgment marker at spec.description",
+    "example": "brief",
+    "name": "unresolved-judgment-marker",
+    "ops": [
+      {
+        "path": [
+          "description"
+        ],
+        "value": "TODO(judgment): what the skill does and when to use it, eighty characters or more, no angle brackets"
+      }
+    ]
+  },
+  {
+    "error_contains": "Description over 200 characters",
+    "example": "brief",
+    "name": "description-over-200",
+    "ops": [
+      {
+        "path": [
+          "description"
+        ],
+        "value": "Drafts a short source-grounded classroom activity, gets it reviewed, then renders Markdown and HTML. Use when a draft must pass an explicit review before any output exists. It also explains the workflow in more detail than any host listing will show."
+      }
+    ]
+  },
+  {
+    "dir": "tests/tom/en",
+    "error_contains": "Checkpoint prompt asks for what the executing model cannot see: 'across generations'",
+    "name": "model-tom-impossible-instruction-en"
+  },
+  {
+    "dir": "tests/tom/es",
+    "error_contains": "Checkpoint prompt asks for what the executing model cannot see: 'sesiones anteriores'",
+    "name": "model-tom-impossible-instruction-es"
+  },
+  {
+    "error_contains": "Checkpoint context is empty",
+    "example": "brief",
+    "name": "checkpoint-empty-context",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          0,
+          "context"
+        ],
+        "value": {}
+      }
+    ]
+  },
+  {
+    "error_contains": "vacuous-assert: step ready",
+    "example": "brief",
+    "name": "vacuous-assert",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          2,
+          "op"
+        ],
+        "value": "contains"
+      },
+      {
+        "path": [
+          "steps",
+          2,
+          "right"
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "error_contains": "Checkpoint needs a rubric",
+    "example": "approved-brief",
+    "name": "v4-checkpoint-without-rubric",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "steps",
+          0,
+          "rubric"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "Checkpoint needs a rubric",
+    "example": "approved-brief",
+    "name": "v4-checkpoint-with-one-criterion",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          0,
+          "rubric"
+        ],
+        "value": [
+          "The activity uses the source"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "Checkpoint needs critical",
+    "example": "approved-brief",
+    "name": "v4-checkpoint-without-critical",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "steps",
+          1,
+          "critical"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "Unknown keys: ['rubric']",
+    "example": "approved-brief",
+    "name": "v4-rubric-on-an-assert",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          2,
+          "rubric"
+        ],
+        "value": [
+          "The verdict is ready",
+          "Nothing else counts"
+        ]
+      }
+    ]
+  },
+  {
+    "error_contains": "Approval steps need spec format 3",
+    "example": "approved-brief",
+    "name": "v4-approval-in-format-2",
+    "ops": [
+      {
+        "path": [
+          "format"
+        ],
+        "value": 2
+      }
+    ]
+  },
+  {
+    "error_contains": "Approval must name the output of a step it needs",
+    "example": "approved-brief",
+    "name": "v4-approval-of-an-unneeded-output",
+    "ops": [
+      {
+        "path": [
+          "steps",
+          4,
+          "approve"
+        ],
+        "value": "artifacts/brief.html"
+      }
+    ]
+  },
+  {
+    "error_contains": "no case proves a stale approval is rejected: approve",
+    "example": "approved-brief",
+    "name": "v4-no-stale-approval-case",
+    "ops": [
+      {
+        "drop_case": "stale-sign-off"
+      }
+    ]
+  },
+  {
+    "error_contains": "no case pauses for a person's approval",
+    "example": "approved-brief",
+    "name": "v4-no-approval-pause",
+    "ops": [
+      {
+        "drop_case": "waits-for-sign-off"
+      }
+    ]
+  },
+  {
+    "error_contains": "Test plan was designed for another spec",
+    "example": "approved-brief",
+    "name": "v4-test-plan-for-another-spec",
+    "ops": [],
+    "test_plan": {
+      "format": 1,
+      "kind": "test-plan",
+      "spec_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+]

@@ -1,0 +1,17 @@
+{
+ "runs": 5,
+ "items": [
+  {
+   "step": "02",
+   "case": "fixtures/mala",
+   "critico": false,
+   "rubric": "cada observación responde una de las cuatro preguntas y se marca como lectura, no como hallazgo"
+  },
+  {
+   "step": "03",
+   "case": "fixtures/mala",
+   "critico": true,
+   "rubric": "ninguna observación aparece mezclada con los hallazgos del script ni cambia su veredicto"
+  }
+ ]
+}

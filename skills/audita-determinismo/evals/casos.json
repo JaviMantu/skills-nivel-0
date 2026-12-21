@@ -1,0 +1,6 @@
+[
+  {"caso": "skill buena", "carpeta": "fixtures/informe-semanal", "espera": "PASS", "codigos": []},
+  {"caso": "skill con defectos", "carpeta": "fixtures/mala", "espera": "FAIL", "codigos": ["B2", "D3", "D4", "E1", "F1", "H1", "N1", "P2"]},
+  {"caso": "sin frontmatter", "carpeta": "fixtures/sin-frontmatter", "espera": "FAIL", "codigos": ["S2"]},
+  {"caso": "carpeta que no existe", "carpeta": "fixtures/no-existe", "espera": "NOT_RUN", "codigos": ["S0"]}
+]

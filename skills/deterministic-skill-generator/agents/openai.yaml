@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deterministic Skill Generator"
+  short_description: "Compile tested, installable skills; intake first when needed"
+  default_prompt: "Use $deterministic-skill-generator to build a portable skill with tested mechanics and explicit judgment checkpoints."

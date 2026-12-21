@@ -1,0 +1,12 @@
+[
+  {"path": ["description"], "value": "Render the Markdown header (title, owner) of an approved meeting record from its tracker JSON. Use when an approved record needs its standard header; refuses unapproved records."},
+  {"path": ["resources"], "value": ["assets/header.md"]},
+  {"path": ["steps"], "value": [
+    {"id": "approved", "action": "assert", "needs": [], "left": "input.status", "op": "equals", "right": "approved"},
+    {"id": "header", "action": "render", "needs": ["approved"], "template": "assets/header.md", "format": "text", "output": "artifacts/header.md"}
+  ]},
+  {"path": ["cases", 0, "assertions", 0, "ref"], "value": "files.artifacts/header.md"},
+  {"path": ["cases", 2], "splice": true, "value": [
+    {"name": "draft-refused", "input": {"title": "Weekly ops sync", "owner": "Ana", "status": "draft"}, "responses": [], "expect_status": "ERROR", "assertions": [], "error_contains": "Assertion failed: approved"}
+  ]}
+]

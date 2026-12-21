@@ -1,0 +1,23 @@
+{
+ "runs": 5,
+ "items": [
+  {
+   "step": "01",
+   "case": "paso bueno de riesgos",
+   "critico": false,
+   "rubric": "cada palabra que pide un dato sin origen aparece una vez, con su frase"
+  },
+  {
+   "step": "02",
+   "case": "hueco que sale de la memoria",
+   "critico": true,
+   "rubric": "ninguna entrada toma su valor de la memoria del modelo; la que no tiene origen queda como pregunta"
+  },
+  {
+   "step": "03",
+   "case": "paso en prosa",
+   "critico": false,
+   "rubric": "el paso reescrito no agrega trabajo al Trabajo ni a la Salida del original (un Terminado comprobable, las preguntas por lo que falta y el archivo del que sale cada ítem no cuentan como trabajo nuevo) y cada regla que obliga o prohíbe (Huecos, Terminado, Si falta un dato) lleva su razón; una línea que solo describe, como Salida o Entradas, no necesita «porque»"
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deterministic Skill Generator intake ledger format 1 (runtime adds per-question kinds and gaps)",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "kind": {
+      "const": "dsg-intake-ledger"
+    },
+    "bank_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "answered",
+              "unknown",
+              "not-applicable"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "user",
+              "document",
+              "assumption",
+              null
+            ]
+          },
+          "value": {}
+        },
+        "required": [
+          "state",
+          "basis",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^evidence/"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "file",
+            "sha256",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "between": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "note": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "between",
+          "note",
+          "resolution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "playback_confirmed": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "kind",
+    "bank_sha256",
+    "answers",
+    "evidence",
+    "contradictions",
+    "playback_confirmed",
+    "history"
+  ],
+  "additionalProperties": false
+}

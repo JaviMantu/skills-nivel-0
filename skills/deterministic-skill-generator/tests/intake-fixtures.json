@@ -1,0 +1,499 @@
+[
+  {
+    "error_contains": "Intake incomplete: missing answer: purpose",
+    "name": "missing-required-answer",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "answers",
+          "purpose"
+        ]
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "unknown, blocking: mechanics",
+    "name": "unknown-blocking-answer",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "mechanics"
+        ],
+        "value": {
+          "basis": null,
+          "state": "unknown",
+          "value": null
+        }
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "evidence required: input_example",
+    "name": "required-evidence-missing",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "evidence",
+          "input_example"
+        ]
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "evidence required: purpose",
+    "name": "document-basis-without-evidence",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "purpose",
+          "basis"
+        ],
+        "value": "document"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "Evidence changed or missing: evidence/input_example-1.json",
+    "name": "evidence-tampered",
+    "ops": [
+      {
+        "text": "{\"title\": \"edited\"}",
+        "write_file": "evidence/input_example-1.json"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "Unresolved contradiction c1",
+    "name": "unresolved-contradiction",
+    "ops": [
+      {
+        "path": [
+          "contradictions"
+        ],
+        "value": [
+          {
+            "between": [
+              "purpose",
+              "mechanics"
+            ],
+            "id": "c1",
+            "note": "purpose says title only, mechanics add owner",
+            "resolution": null
+          }
+        ]
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "playback not confirmed for current ledger (stale",
+    "name": "stale-playback",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "purpose",
+          "value"
+        ],
+        "value": "Turn any meeting record into a header."
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "Assumption ratio 5/16 exceeds 0.3",
+    "name": "assumption-ratio",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "purpose",
+          "basis"
+        ],
+        "value": "assumption"
+      },
+      {
+        "path": [
+          "answers",
+          "users_context",
+          "basis"
+        ],
+        "value": "assumption"
+      },
+      {
+        "path": [
+          "answers",
+          "mechanics",
+          "basis"
+        ],
+        "value": "assumption"
+      },
+      {
+        "path": [
+          "answers",
+          "risks_effects",
+          "basis"
+        ],
+        "value": "assumption"
+      },
+      {
+        "path": [
+          "answers",
+          "authority",
+          "basis"
+        ],
+        "value": "assumption"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "a query is both trigger and near-miss",
+    "name": "trigger-near-miss-overlap",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "near_misses",
+          "value",
+          0
+        ],
+        "value": "Make the header for this approved meeting record"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "simplest_level mechanics-only but judgments listed",
+    "name": "level-judgment-mismatch",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "judgments",
+          "value"
+        ],
+        "value": [
+          "pick a friendlier title"
+        ]
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "positive oracle input does not match the input example shape",
+    "name": "positive-oracle-shape",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "oracle_positive",
+          "value",
+          "input"
+        ],
+        "value": {
+          "title": "Weekly ops sync"
+        }
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "negative oracle reuses the positive input",
+    "name": "negative-reuses-positive",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "oracle_negative",
+          "value",
+          "input"
+        ],
+        "value": {
+          "owner": "Ana",
+          "status": "approved",
+          "title": "Weekly ops sync"
+        }
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "No deterministic skill needed",
+    "name": "checklist-only-demoted",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "simplest_level",
+          "value"
+        ],
+        "value": "checklist-only"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "Invalid answer for triggers",
+    "name": "invalid-answer-kind",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "triggers",
+          "value"
+        ],
+        "value": "one string"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "Invalid answer for oracle_negative",
+    "name": "weak-error-oracle",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "oracle_negative",
+          "value",
+          "error_contains"
+        ],
+        "value": "input"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "another question bank",
+    "name": "foreign-question-bank",
+    "ops": [
+      {
+        "path": [
+          "bank_sha256"
+        ],
+        "value": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "target": "ledger"
+  },
+  {
+    "error_contains": "Cannot confirm playback while gaps remain",
+    "name": "confirm-with-gaps",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "answers",
+          "authority"
+        ]
+      }
+    ],
+    "target": "confirm"
+  },
+  {
+    "error_contains": "fill may only replace TODO(judgment) fields",
+    "name": "fill-overwrites-mechanics",
+    "ops": [
+      {
+        "path": [
+          0
+        ],
+        "value": {
+          "path": [
+            "purpose"
+          ],
+          "value": "anything"
+        }
+      }
+    ],
+    "target": "fill"
+  },
+  {
+    "error_contains": "Unresolved intake judgment marker at [\"description\"]",
+    "name": "fill-leaves-marker",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          0
+        ]
+      }
+    ],
+    "target": "fill"
+  },
+  {
+    "error_contains": "Graph node points to a missing file",
+    "name": "graph-missing-file",
+    "ops": [
+      {
+        "path": [
+          "nodes",
+          0,
+          "file"
+        ],
+        "value": "references/missing.md"
+      }
+    ],
+    "target": "graph"
+  },
+  {
+    "error_contains": "Graph node points to a missing heading",
+    "name": "graph-missing-heading",
+    "ops": [
+      {
+        "path": [
+          "nodes",
+          0,
+          "anchor"
+        ],
+        "value": "no-such-heading"
+      }
+    ],
+    "target": "graph"
+  },
+  {
+    "error_contains": "Graph misses engine file",
+    "name": "graph-orphan-engine-file",
+    "ops": [
+      {
+        "delete": true,
+        "path": [
+          "nodes",
+          1
+        ]
+      }
+    ],
+    "target": "graph"
+  },
+  {
+    "error_contains": "Stage without gate",
+    "name": "graph-stage-without-gate",
+    "ops": [
+      {
+        "path": [
+          "edges"
+        ],
+        "value": []
+      }
+    ],
+    "target": "graph"
+  },
+  {
+    "name": "invalid-answers-container",
+    "target": "ledger",
+    "ops": [
+      {
+        "path": [
+          "answers"
+        ],
+        "value": []
+      }
+    ],
+    "error_contains": "Invalid answers"
+  },
+  {
+    "name": "invalid-evidence-container",
+    "target": "ledger",
+    "ops": [
+      {
+        "path": [
+          "evidence"
+        ],
+        "value": []
+      }
+    ],
+    "error_contains": "Invalid evidence"
+  },
+  {
+    "name": "invalid-contradictions-container",
+    "target": "ledger",
+    "ops": [
+      {
+        "path": [
+          "contradictions"
+        ],
+        "value": {}
+      }
+    ],
+    "error_contains": "Invalid contradictions"
+  },
+  {
+    "name": "invalid-history-container",
+    "target": "ledger",
+    "ops": [
+      {
+        "path": [
+          "history"
+        ],
+        "value": {}
+      }
+    ],
+    "error_contains": "Invalid history"
+  },
+  {
+    "name": "heterogeneous-input-example",
+    "target": "ledger",
+    "ops": [
+      {
+        "path": [
+          "answers",
+          "input_example",
+          "value"
+        ],
+        "value": {
+          "items": [
+            1,
+            "two"
+          ]
+        }
+      },
+      {
+        "path": [
+          "answers",
+          "oracle_positive",
+          "value",
+          "input"
+        ],
+        "value": {
+          "items": [
+            1
+          ]
+        }
+      }
+    ],
+    "error_contains": "input example cannot be represented"
+  },
+  {
+    "name": "nontext-contradiction-resolution",
+    "target": "ledger",
+    "ops": [
+      {
+        "path": [
+          "contradictions"
+        ],
+        "value": [
+          {
+            "id": "c1",
+            "between": [
+              "purpose",
+              "mechanics"
+            ],
+            "note": "synthetic contradiction",
+            "resolution": true
+          }
+        ]
+      }
+    ],
+    "error_contains": "Invalid contradiction metadata"
+  }
+]

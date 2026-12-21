@@ -1,0 +1,181 @@
+[
+  {
+    "ask": "What job should the skill do, and what result does it hand back when it is done?",
+    "evidence": "none",
+    "group": "purpose",
+    "id": "purpose",
+    "kind": "text",
+    "required": true,
+    "why": "Frames the capability and its scope; everything else is checked against it."
+  },
+  {
+    "ask": "What short name should the skill have (lowercase, digits and hyphens, at most 63 characters)?",
+    "evidence": "none",
+    "group": "purpose",
+    "id": "skill_name",
+    "kind": "name",
+    "required": true,
+    "why": "Becomes spec.name and the package folder name."
+  },
+  {
+    "ask": "Give at least three real requests that should start this skill, in the words people actually use.",
+    "evidence": "none",
+    "group": "trigger",
+    "id": "triggers",
+    "kind": "list",
+    "min_items": 3,
+    "required": true,
+    "why": "Becomes activation.should_trigger and the trigger evals."
+  },
+  {
+    "ask": "Give at least three similar requests that should NOT start it, and what should handle each instead.",
+    "evidence": "none",
+    "group": "trigger",
+    "id": "near_misses",
+    "kind": "list",
+    "min_items": 3,
+    "required": true,
+    "why": "Becomes activation.should_not_trigger; near-misses are the evals that catch overtriggering."
+  },
+  {
+    "ask": "Who runs it, on which host or tool, how often, and what do they already have at hand when they start?",
+    "evidence": "none",
+    "group": "users",
+    "id": "users_context",
+    "kind": "text",
+    "required": true,
+    "why": "Decides host notes, input sources and how much the skill may assume."
+  },
+  {
+    "ask": "Beyond the literal request, what does the person who starts this skill actually want, and what do they often believe that is wrong or out of date?",
+    "evidence": "none",
+    "group": "minds",
+    "id": "user_mind",
+    "kind": "text",
+    "required": true,
+    "why": "User theory of mind: a skill can answer the literal request perfectly and still miss the goal; a common false belief becomes a near-miss, a negative oracle or a correction the skill makes."
+  },
+  {
+    "ask": "When the skill runs, what will the executing model not see or remember (earlier runs, other people's results, unwritten rules, files nobody passes in), and what must each judgment step therefore receive? Say so if there are no judgment steps.",
+    "evidence": "none",
+    "group": "minds",
+    "id": "model_mind",
+    "kind": "text",
+    "required": true,
+    "why": "Model theory of mind: a checkpoint sees only its prompt and declared context; anything else must be passed in, or the instruction asks for the impossible."
+  },
+  {
+    "ask": "Who reads or acts on the result, and what do they already know, value and fear?",
+    "evidence": "none",
+    "group": "minds",
+    "id": "audience_mind",
+    "kind": "text",
+    "required": false,
+    "why": "Audience theory of mind: what the reader lacks or will object to shapes the template and any review checkpoint; skip it when the person who starts the skill is the only reader."
+  },
+  {
+    "ask": "Share one real input (attach the file or paste it). Which fields always exist?",
+    "evidence": "required",
+    "group": "inputs",
+    "id": "input_example",
+    "kind": "object",
+    "required": true,
+    "why": "Its shape becomes input_schema; a real file is required so the schema is not invented."
+  },
+  {
+    "ask": "Share one real output you would call good (attach it). What makes it good?",
+    "evidence": "required",
+    "group": "outputs",
+    "id": "output_example",
+    "kind": "text",
+    "required": true,
+    "why": "Anchors the literal oracles and the render templates."
+  },
+  {
+    "ask": "Which steps follow fixed rules that nobody needs to think about?",
+    "evidence": "none",
+    "group": "mechanics",
+    "id": "mechanics",
+    "kind": "list",
+    "required": true,
+    "why": "These become select, assert, render, copy or reviewed code steps."
+  },
+  {
+    "ask": "Which steps need judgment (writing, interpreting, deciding), and who answers them? Answer with an empty list if none.",
+    "evidence": "none",
+    "group": "judgment",
+    "id": "judgments",
+    "kind": "list",
+    "required": true,
+    "why": "Each becomes a hash-bound checkpoint; an empty list means fully mechanical."
+  },
+  {
+    "ask": "For one real input, which exact output values prove the skill worked?",
+    "evidence": "none",
+    "group": "oracles",
+    "id": "oracle_positive",
+    "kind": "oracle-positive",
+    "required": true,
+    "why": "Becomes a COMPLETE case with literal assertions."
+  },
+  {
+    "ask": "Which input must be refused, and which words must the refusal contain?",
+    "evidence": "none",
+    "group": "oracles",
+    "id": "oracle_negative",
+    "kind": "oracle-negative",
+    "required": true,
+    "why": "Becomes an ERROR case with a specific error oracle."
+  },
+  {
+    "ask": "What can the skill change, send, delete or expose, and what must never happen?",
+    "evidence": "none",
+    "group": "risks",
+    "id": "risks_effects",
+    "kind": "text",
+    "required": true,
+    "why": "Bounds effects; anything effectful stays outside the mechanics or behind a checkpoint."
+  },
+  {
+    "ask": "Who owns the decisions and approves outputs? Which sources count as authoritative?",
+    "evidence": "none",
+    "group": "risks",
+    "id": "authority",
+    "kind": "text",
+    "required": true,
+    "why": "Records authority; the generator never claims approval on anyone's behalf."
+  },
+  {
+    "ask": "What is the simplest version that fully does the job: a checklist only, mechanics only, mechanics plus judgment, or mechanics plus judgment plus reviewed code?",
+    "evidence": "none",
+    "group": "procedure",
+    "id": "simplest_level",
+    "kind": "enum",
+    "options": [
+      "checklist-only",
+      "mechanics-only",
+      "mechanics+judgment",
+      "mechanics+judgment+code"
+    ],
+    "required": true,
+    "why": "Simple first: the lowest sufficient level is built; checklist-only means no deterministic skill is needed."
+  },
+  {
+    "ask": "Which documents, standards or examples must the skill follow? Attach them if you can.",
+    "evidence": "optional",
+    "group": "references",
+    "id": "references",
+    "kind": "list",
+    "required": false,
+    "why": "Sources become resources or review records; unattached ones stay assumptions."
+  },
+  {
+    "ask": "Once the simple version works, which upgrades would make it remarkable?",
+    "evidence": "none",
+    "group": "procedure",
+    "id": "wow_next",
+    "kind": "list",
+    "required": false,
+    "why": "Wow next: each upgrade is a separate, separately tested version, never part of the first build."
+  }
+]

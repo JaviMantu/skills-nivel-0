@@ -1,0 +1,383 @@
+{
+ "format": 3,
+ "name": "demo-approved-brief",
+ "version": "1.0.0",
+ "description": "Drafts a source-grounded classroom activity, gets it reviewed and approved by a person, then renders it. Use when a draft needs a review and a sign-off.",
+ "purpose": "Synthetic demo of spec format 3: a model drafts and reviews against rubrics, the verdict gates the render, and a person approves the exact bytes of the Markdown before the HTML exists.",
+ "activation": {
+  "should_trigger": [
+   "Draft a classroom activity from this source and have a person sign it off before the HTML",
+   "Write a reviewed activity brief for fifth graders that a teacher approves before publishing",
+   "Produce an approved Markdown and HTML activity from this objective and source"
+  ],
+  "should_not_trigger": [
+   "Translate this activity into French",
+   "Grade these student answers against a rubric",
+   "Summarize this source excerpt in one sentence"
+  ]
+ },
+ "input_schema": {
+  "type": "object",
+  "properties": {
+   "objective": {
+    "type": "string",
+    "minLength": 1
+   },
+   "audience": {
+    "type": "string",
+    "minLength": 1
+   },
+   "source_excerpt": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "required": [
+   "objective",
+   "audience",
+   "source_excerpt"
+  ],
+  "additionalProperties": false
+ },
+ "resources": [
+  "assets/brief.md",
+  "assets/brief.html",
+  "assets/style.css",
+  "assets/report.js",
+  "references/draft.txt",
+  "references/review.txt",
+  "references/approve.txt"
+ ],
+ "steps": [
+  {
+   "id": "draft",
+   "action": "checkpoint",
+   "needs": [],
+   "prompt": "references/draft.txt",
+   "context": {
+    "objective": "input.objective",
+    "audience": "input.audience",
+    "source": "input.source_excerpt"
+   },
+   "response_schema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "body": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "title",
+     "body"
+    ],
+    "additionalProperties": false
+   },
+   "rubric": [
+    "The activity asks the reader to use the source, not general knowledge",
+    "The task fits the stated audience in length and vocabulary"
+   ],
+   "critical": false
+  },
+  {
+   "id": "review",
+   "action": "checkpoint",
+   "needs": [
+    "draft"
+   ],
+   "prompt": "references/review.txt",
+   "context": {
+    "objective": "input.objective",
+    "audience": "input.audience",
+    "source": "input.source_excerpt",
+    "draft": "steps.draft"
+   },
+   "response_schema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "ready",
+       "revise"
+      ]
+     },
+     "rationale": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "status",
+     "rationale"
+    ],
+    "additionalProperties": false
+   },
+   "rubric": [
+    "The verdict follows from the objective, the audience and the source",
+    "The rationale names the evidence that decides the verdict"
+   ],
+   "critical": true
+  },
+  {
+   "id": "ready",
+   "action": "assert",
+   "needs": [
+    "review"
+   ],
+   "left": "steps.review.status",
+   "op": "equals",
+   "right": "ready"
+  },
+  {
+   "id": "markdown",
+   "action": "render",
+   "needs": [
+    "ready"
+   ],
+   "template": "assets/brief.md",
+   "format": "markdown",
+   "output": "artifacts/brief.md"
+  },
+  {
+   "id": "approve",
+   "action": "approval",
+   "needs": [
+    "markdown"
+   ],
+   "approve": "artifacts/brief.md",
+   "prompt": "references/approve.txt"
+  },
+  {
+   "id": "html",
+   "action": "render",
+   "needs": [
+    "approve",
+    "ready"
+   ],
+   "template": "assets/brief.html",
+   "format": "html",
+   "output": "artifacts/index.html"
+  },
+  {
+   "id": "style",
+   "action": "copy",
+   "needs": [],
+   "resource": "assets/style.css",
+   "output": "artifacts/style.css"
+  },
+  {
+   "id": "interaction",
+   "action": "copy",
+   "needs": [],
+   "resource": "assets/report.js",
+   "output": "artifacts/report.js"
+  }
+ ],
+ "cases": [
+  {
+   "name": "pause-before-drafting",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [],
+   "expect_status": "WAITING_FOR_JUDGMENT",
+   "assertions": [
+    {
+     "ref": "state.checkpoint",
+     "equals": "draft"
+    }
+   ]
+  },
+  {
+   "name": "revision-blocks-output",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas",
+     "body": "Lee ambas fuentes y anota una coincidencia y una diferencia. Explica qué dato sostiene tu comparación."
+    },
+    {
+     "status": "revise",
+     "rationale": "Falta apoyo para interpretar la fuente."
+    }
+   ],
+   "expect_status": "ERROR",
+   "assertions": [],
+   "error_contains": "Assertion failed: ready"
+  },
+  {
+   "name": "missing-objective",
+   "input": {
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [],
+   "expect_status": "ERROR",
+   "assertions": [],
+   "error_contains": "input: missing fields"
+  },
+  {
+   "name": "draft-rejected",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas"
+    }
+   ],
+   "expect_status": "ERROR",
+   "assertions": [],
+   "error_contains": "decision.draft: missing fields"
+  },
+  {
+   "name": "review-rejected",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas",
+     "body": "Lee ambas fuentes y anota una coincidencia y una diferencia. Explica qué dato sostiene tu comparación."
+    },
+    {
+     "status": "maybe",
+     "rationale": "Sin dictamen válido."
+    }
+   ],
+   "expect_status": "ERROR",
+   "assertions": [],
+   "error_contains": "decision.review.status: invalid enum"
+  },
+  {
+   "name": "two-judgments-ready",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas",
+     "body": "Lee ambas fuentes y anota una coincidencia y una diferencia. Explica qué dato sostiene tu comparación."
+    },
+    {
+     "status": "ready",
+     "rationale": "La consigna pide comparar y justificar con evidencia del texto."
+    },
+    {
+     "approved": true,
+     "sha256": "d5ca0fb97655da5f0ae2588af283d22e9eff39590535ea771ba131c204d5c947",
+     "date": "2026-12-14"
+    }
+   ],
+   "expect_status": "COMPLETE",
+   "assertions": [
+    {
+     "ref": "state.steps.draft.title",
+     "equals": "Dos miradas"
+    },
+    {
+     "ref": "state.steps.ready.passed",
+     "equals": true
+    },
+    {
+     "ref": "state.human_approval.0.sha256",
+     "equals": "d5ca0fb97655da5f0ae2588af283d22e9eff39590535ea771ba131c204d5c947"
+    }
+   ]
+  },
+  {
+   "name": "waits-for-sign-off",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas",
+     "body": "Lee ambas fuentes y anota una coincidencia y una diferencia. Explica qué dato sostiene tu comparación."
+    },
+    {
+     "status": "ready",
+     "rationale": "La consigna pide comparar y justificar con evidencia del texto."
+    }
+   ],
+   "expect_status": "WAITING_FOR_APPROVAL",
+   "assertions": [
+    {
+     "ref": "state.checkpoint",
+     "equals": "approve"
+    }
+   ]
+  },
+  {
+   "name": "stale-sign-off",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas",
+     "body": "Lee ambas fuentes y anota una coincidencia y una diferencia. Explica qué dato sostiene tu comparación."
+    },
+    {
+     "status": "ready",
+     "rationale": "La consigna pide comparar y justificar con evidencia del texto."
+    },
+    {
+     "approved": true,
+     "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "date": "2026-12-14"
+    }
+   ],
+   "expect_status": "ERROR",
+   "assertions": [],
+   "error_contains": "Stale approval: approve"
+  },
+  {
+   "name": "refused-sign-off",
+   "input": {
+    "objective": "Preparar una actividad para comparar dos fuentes.",
+    "audience": "Docente de quinto grado",
+    "source_excerpt": "Dos fuentes pueden narrar el mismo hecho desde perspectivas diferentes."
+   },
+   "responses": [
+    {
+     "title": "Dos miradas",
+     "body": "Lee ambas fuentes y anota una coincidencia y una diferencia. Explica qué dato sostiene tu comparación."
+    },
+    {
+     "status": "ready",
+     "rationale": "La consigna pide comparar y justificar con evidencia del texto."
+    },
+    {
+     "approved": false,
+     "sha256": "d5ca0fb97655da5f0ae2588af283d22e9eff39590535ea771ba131c204d5c947",
+     "date": "2026-12-14"
+    }
+   ],
+   "expect_status": "ERROR",
+   "assertions": [],
+   "error_contains": "Approval refused: approve"
+  }
+ ]
+}

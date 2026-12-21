@@ -1,0 +1,25 @@
+{
+ "estado": "ok",
+ "version": "1",
+ "datos": [
+  {
+   "id": "r1",
+   "riesgo": "Retraso de 1,2 millones de registros; falla 0,15 de los casos",
+   "impacto": "alto",
+   "cita": "1.200.000 registros pendientes en la migración. El 15 % de los casos falla",
+   "fuente": "equipo-a.md",
+   "pagina": 1
+  },
+  {
+   "id": "r2",
+   "riesgo": "14 proveedores, 3 sin contrato",
+   "impacto": "alto",
+   "cita": "Dependemos de 14 proveedores; 3 sin contrato vigente",
+   "fuente": "equipo-b.md",
+   "pagina": 1
+  }
+ ],
+ "faltantes": [],
+ "supuestos": [],
+ "fuente": "fuentes.json"
+}

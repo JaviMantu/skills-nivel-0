@@ -1,0 +1,272 @@
+{
+  "answers": {
+    "audience_mind": {
+      "basis": "user",
+      "state": "answered",
+      "value": "The ops team reads the note; they know the meeting and expect only the title and the owner."
+    },
+    "authority": {
+      "basis": "user",
+      "state": "answered",
+      "value": "The meeting owner approves the record; the tracker export is authoritative."
+    },
+    "input_example": {
+      "basis": "document",
+      "state": "answered",
+      "value": {
+        "owner": "Ana",
+        "status": "approved",
+        "title": "Weekly ops sync"
+      }
+    },
+    "judgments": {
+      "basis": "user",
+      "state": "answered",
+      "value": []
+    },
+    "mechanics": {
+      "basis": "user",
+      "state": "answered",
+      "value": [
+        "refuse records that are not approved",
+        "render title and owner into the header template"
+      ]
+    },
+    "model_mind": {
+      "basis": "user",
+      "state": "answered",
+      "value": "No judgment steps: the skill is mechanics-only, so no model reads anything at run time."
+    },
+    "near_misses": {
+      "basis": "user",
+      "state": "answered",
+      "value": [
+        "Summarize this meeting transcript",
+        "Write the minutes of the meeting for me",
+        "Schedule the next ops sync"
+      ]
+    },
+    "oracle_negative": {
+      "basis": "user",
+      "state": "answered",
+      "value": {
+        "error_contains": "input: missing fields",
+        "input": {
+          "owner": "Ana",
+          "title": "Weekly ops sync"
+        }
+      }
+    },
+    "oracle_positive": {
+      "basis": "user",
+      "state": "answered",
+      "value": {
+        "expected": {
+          "header": "# Weekly ops sync\n\nOwner: Ana\n"
+        },
+        "input": {
+          "owner": "Ana",
+          "status": "approved",
+          "title": "Weekly ops sync"
+        }
+      }
+    },
+    "output_example": {
+      "basis": "document",
+      "state": "answered",
+      "value": "Title as H1, then the owner line; nothing else."
+    },
+    "purpose": {
+      "basis": "user",
+      "state": "answered",
+      "value": "Turn an approved meeting record into a Markdown header with its title and owner."
+    },
+    "references": {
+      "basis": null,
+      "state": "not-applicable",
+      "value": null
+    },
+    "risks_effects": {
+      "basis": "user",
+      "state": "answered",
+      "value": "Writes one local Markdown file; sends nothing; must never publish a draft record."
+    },
+    "simplest_level": {
+      "basis": "user",
+      "state": "answered",
+      "value": "mechanics-only"
+    },
+    "skill_name": {
+      "basis": "user",
+      "state": "answered",
+      "value": "meeting-note-header"
+    },
+    "triggers": {
+      "basis": "user",
+      "state": "answered",
+      "value": [
+        "Make the header for this approved meeting record",
+        "Render the meeting note header from this JSON",
+        "Create the markdown title block for the approved ops sync"
+      ]
+    },
+    "user_mind": {
+      "basis": "user",
+      "state": "answered",
+      "value": "A header the team accepts without edits; they often assume every tracker record is ready, but drafts must be refused."
+    },
+    "users_context": {
+      "basis": "user",
+      "state": "answered",
+      "value": "Ops coordinators, in any agent host with a shell, after each weekly sync."
+    },
+    "wow_next": {
+      "basis": "user",
+      "state": "answered",
+      "value": [
+        "add attendee list",
+        "HTML twin of the header"
+      ]
+    }
+  },
+  "bank_sha256": "8cb601294ea81b507dfc94bd15719aed526bc7ac2bc2fc9799970c7a209281ef",
+  "contradictions": [],
+  "evidence": {
+    "input_example": [
+      {
+        "file": "evidence/input_example-1.json",
+        "note": "real record exported from the tracker",
+        "sha256": "2b3ea572d7f0382c05169d4fad507447bc1238f84f8651ea8a039a65f516878f"
+      }
+    ],
+    "output_example": [
+      {
+        "file": "evidence/output_example-1.md",
+        "note": "header the team already uses",
+        "sha256": "733430bf87d83dcf4e94ad983e9460239088af06f89f3addc92e6760221a71c5"
+      }
+    ]
+  },
+  "format": 1,
+  "history": [
+    {
+      "command": "init",
+      "turn": 1
+    },
+    {
+      "command": "answer",
+      "id": "purpose",
+      "turn": 2
+    },
+    {
+      "command": "answer",
+      "id": "skill_name",
+      "turn": 3
+    },
+    {
+      "command": "answer",
+      "id": "triggers",
+      "turn": 4
+    },
+    {
+      "command": "answer",
+      "id": "near_misses",
+      "turn": 5
+    },
+    {
+      "command": "answer",
+      "id": "users_context",
+      "turn": 6
+    },
+    {
+      "command": "answer",
+      "id": "input_example",
+      "turn": 7
+    },
+    {
+      "command": "evidence",
+      "id": "input_example",
+      "turn": 8
+    },
+    {
+      "command": "answer",
+      "id": "output_example",
+      "turn": 9
+    },
+    {
+      "command": "evidence",
+      "id": "output_example",
+      "turn": 10
+    },
+    {
+      "command": "answer",
+      "id": "mechanics",
+      "turn": 11
+    },
+    {
+      "command": "answer",
+      "id": "judgments",
+      "turn": 12
+    },
+    {
+      "command": "answer",
+      "id": "oracle_positive",
+      "turn": 13
+    },
+    {
+      "command": "answer",
+      "id": "oracle_negative",
+      "turn": 14
+    },
+    {
+      "command": "answer",
+      "id": "risks_effects",
+      "turn": 15
+    },
+    {
+      "command": "answer",
+      "id": "authority",
+      "turn": 16
+    },
+    {
+      "command": "answer",
+      "id": "simplest_level",
+      "turn": 17
+    },
+    {
+      "command": "answer",
+      "id": "references",
+      "turn": 18
+    },
+    {
+      "command": "answer",
+      "id": "wow_next",
+      "turn": 19
+    },
+    {
+      "command": "confirm",
+      "turn": 20
+    },
+    {
+      "command": "answer",
+      "id": "user_mind",
+      "turn": 21
+    },
+    {
+      "command": "answer",
+      "id": "model_mind",
+      "turn": 22
+    },
+    {
+      "command": "answer",
+      "id": "audience_mind",
+      "turn": 23
+    },
+    {
+      "command": "confirm",
+      "turn": 24
+    }
+  ],
+  "kind": "dsg-intake-ledger",
+  "playback_confirmed": "4841d5353888174797faedb428187777fc8de9c366c3483631dcac71759c0ee9"
+}

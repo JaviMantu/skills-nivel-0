@@ -1,0 +1,976 @@
+{
+  "edges": [
+    {
+      "from": "stage-intake",
+      "rel": "gated-by",
+      "to": "gate-intake"
+    },
+    {
+      "from": "stage-intake",
+      "rel": "owned-by",
+      "to": "agent-interviewer"
+    },
+    {
+      "from": "stage-playback",
+      "rel": "gated-by",
+      "to": "gate-playback"
+    },
+    {
+      "from": "stage-playback",
+      "rel": "owned-by",
+      "to": "agent-interviewer"
+    },
+    {
+      "from": "stage-intake",
+      "rel": "next",
+      "to": "stage-playback"
+    },
+    {
+      "from": "stage-procedure",
+      "rel": "gated-by",
+      "to": "gate-procedure"
+    },
+    {
+      "from": "stage-procedure",
+      "rel": "owned-by",
+      "to": "agent-spec-author"
+    },
+    {
+      "from": "stage-playback",
+      "rel": "next",
+      "to": "stage-procedure"
+    },
+    {
+      "from": "stage-spec",
+      "rel": "gated-by",
+      "to": "gate-spec"
+    },
+    {
+      "from": "stage-spec",
+      "rel": "owned-by",
+      "to": "agent-spec-author"
+    },
+    {
+      "from": "stage-procedure",
+      "rel": "next",
+      "to": "stage-spec"
+    },
+    {
+      "from": "stage-check",
+      "rel": "gated-by",
+      "to": "gate-check"
+    },
+    {
+      "from": "stage-check",
+      "rel": "owned-by",
+      "to": "agent-spec-author"
+    },
+    {
+      "from": "stage-spec",
+      "rel": "next",
+      "to": "stage-check"
+    },
+    {
+      "from": "stage-build",
+      "rel": "gated-by",
+      "to": "gate-build"
+    },
+    {
+      "from": "stage-build",
+      "rel": "owned-by",
+      "to": "agent-eval-designer"
+    },
+    {
+      "from": "stage-check",
+      "rel": "next",
+      "to": "stage-build"
+    },
+    {
+      "from": "stage-evaluate",
+      "rel": "gated-by",
+      "to": "gate-evaluate"
+    },
+    {
+      "from": "stage-evaluate",
+      "rel": "owned-by",
+      "to": "agent-grader"
+    },
+    {
+      "from": "stage-build",
+      "rel": "next",
+      "to": "stage-evaluate"
+    },
+    {
+      "from": "stage-iterate",
+      "rel": "gated-by",
+      "to": "gate-iterate"
+    },
+    {
+      "from": "stage-iterate",
+      "rel": "owned-by",
+      "to": "agent-spec-author"
+    },
+    {
+      "from": "stage-evaluate",
+      "rel": "next",
+      "to": "stage-iterate"
+    },
+    {
+      "from": "stage-package",
+      "rel": "gated-by",
+      "to": "gate-package"
+    },
+    {
+      "from": "stage-package",
+      "rel": "owned-by",
+      "to": "agent-grader"
+    },
+    {
+      "from": "stage-iterate",
+      "rel": "next",
+      "to": "stage-package"
+    },
+    {
+      "from": "stage-evaluate",
+      "rel": "owned-by",
+      "to": "agent-red-team"
+    },
+    {
+      "from": "concept-determinism",
+      "rel": "explains",
+      "to": "ref-pattern"
+    },
+    {
+      "from": "concept-determinism",
+      "rel": "implements",
+      "to": "script-generate"
+    },
+    {
+      "from": "concept-determinism",
+      "rel": "checks",
+      "to": "gate-build"
+    },
+    {
+      "from": "concept-mechanics-and-judgment",
+      "rel": "explains",
+      "to": "ref-pattern"
+    },
+    {
+      "from": "concept-mechanics-and-judgment",
+      "rel": "implements",
+      "to": "script-runtime"
+    },
+    {
+      "from": "concept-oracles",
+      "rel": "explains",
+      "to": "ref-pattern"
+    },
+    {
+      "from": "concept-oracles",
+      "rel": "implements",
+      "to": "script-runtime"
+    },
+    {
+      "from": "concept-oracles",
+      "rel": "checks",
+      "to": "gate-check"
+    },
+    {
+      "from": "concept-coverage",
+      "rel": "explains",
+      "to": "ref-pattern"
+    },
+    {
+      "from": "concept-coverage",
+      "rel": "implements",
+      "to": "script-runtime"
+    },
+    {
+      "from": "concept-coverage",
+      "rel": "checks",
+      "to": "gate-build"
+    },
+    {
+      "from": "concept-judgment-checkpoints",
+      "rel": "explains",
+      "to": "ref-hosts"
+    },
+    {
+      "from": "concept-judgment-checkpoints",
+      "rel": "implements",
+      "to": "script-runtime"
+    },
+    {
+      "from": "concept-trigger-design",
+      "rel": "explains",
+      "to": "ref-pattern"
+    },
+    {
+      "from": "concept-trigger-design",
+      "rel": "implements",
+      "to": "script-runtime"
+    },
+    {
+      "from": "concept-intake-practices",
+      "rel": "explains",
+      "to": "ref-intake"
+    },
+    {
+      "from": "concept-intake-practices",
+      "rel": "implements",
+      "to": "script-intake"
+    },
+    {
+      "from": "concept-intake-practices",
+      "rel": "uses",
+      "to": "asset-question-bank"
+    },
+    {
+      "from": "concept-intake-practices",
+      "rel": "checks",
+      "to": "gate-playback"
+    },
+    {
+      "from": "concept-simple-first-wow-next",
+      "rel": "explains",
+      "to": "ref-procedure"
+    },
+    {
+      "from": "concept-simple-first-wow-next",
+      "rel": "uses",
+      "to": "asset-procedure"
+    },
+    {
+      "from": "concept-simple-first-wow-next",
+      "rel": "checks",
+      "to": "gate-procedure"
+    },
+    {
+      "from": "concept-evidence-and-provenance",
+      "rel": "explains",
+      "to": "ref-provenance"
+    },
+    {
+      "from": "concept-evidence-and-provenance",
+      "rel": "implements",
+      "to": "script-intake"
+    },
+    {
+      "from": "concept-evidence-and-provenance",
+      "rel": "checks",
+      "to": "gate-intake"
+    },
+    {
+      "from": "concept-verify-the-verifier",
+      "rel": "explains",
+      "to": "ref-recovery"
+    },
+    {
+      "from": "concept-verify-the-verifier",
+      "rel": "implements",
+      "to": "script-release"
+    },
+    {
+      "from": "concept-verify-the-verifier",
+      "rel": "uses",
+      "to": "script-check"
+    },
+    {
+      "from": "bok",
+      "rel": "explains",
+      "to": "ref-graph"
+    },
+    {
+      "from": "ref-graph",
+      "rel": "checks",
+      "to": "script-intake"
+    },
+    {
+      "from": "ref-workflow",
+      "rel": "explains",
+      "to": "stage-intake"
+    },
+    {
+      "from": "ref-extensions",
+      "rel": "explains",
+      "to": "script-runtime"
+    },
+    {
+      "from": "script-export-schema",
+      "rel": "implements",
+      "to": "schema-spec"
+    },
+    {
+      "from": "script-export-schema",
+      "rel": "implements",
+      "to": "schema-ledger"
+    },
+    {
+      "from": "script-intake",
+      "rel": "uses",
+      "to": "schema-ledger"
+    },
+    {
+      "from": "script-generate",
+      "rel": "uses",
+      "to": "schema-spec"
+    },
+    {
+      "from": "script-intake",
+      "rel": "uses",
+      "to": "asset-ledger"
+    },
+    {
+      "from": "script-intake",
+      "rel": "uses",
+      "to": "asset-playback"
+    },
+    {
+      "from": "script-intake",
+      "rel": "uses",
+      "to": "asset-spec-skeleton"
+    },
+    {
+      "from": "script-intake",
+      "rel": "uses",
+      "to": "script-generate"
+    },
+    {
+      "from": "ref-local-changes",
+      "rel": "explains",
+      "to": "concept-determinism"
+    },
+    {
+      "from": "ref-install",
+      "rel": "explains",
+      "to": "gate-package"
+    },
+    {
+      "from": "ref-install",
+      "rel": "explains",
+      "to": "gate-build"
+    },
+    {
+      "from": "concept-theory-of-mind",
+      "rel": "explains",
+      "to": "ref-theory-of-mind"
+    },
+    {
+      "from": "concept-theory-of-mind",
+      "rel": "implements",
+      "to": "script-runtime"
+    },
+    {
+      "from": "concept-theory-of-mind",
+      "rel": "uses",
+      "to": "asset-question-bank"
+    },
+    {
+      "from": "concept-theory-of-mind",
+      "rel": "checks",
+      "to": "gate-check"
+    },
+    {
+      "from": "ref-run-receipt",
+      "rel": "explains",
+      "to": "gate-build"
+    },
+    {
+      "from": "ref-run-receipt",
+      "rel": "explains",
+      "to": "gate-propose-verifier"
+    },
+    {
+      "from": "gate-build",
+      "rel": "next",
+      "to": "gate-propose-verifier"
+    },
+    {
+      "from": "script-check-01",
+      "rel": "checks",
+      "to": "stage-check"
+    },
+    {
+      "from": "script-check-01",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-02",
+      "rel": "checks",
+      "to": "stage-intake"
+    },
+    {
+      "from": "script-check-02",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-03",
+      "rel": "checks",
+      "to": "stage-spec"
+    },
+    {
+      "from": "script-check-03",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-04",
+      "rel": "checks",
+      "to": "stage-spec"
+    },
+    {
+      "from": "script-check-04",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-05",
+      "rel": "checks",
+      "to": "stage-evaluate"
+    },
+    {
+      "from": "script-check-05",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-06",
+      "rel": "checks",
+      "to": "stage-build"
+    },
+    {
+      "from": "script-check-06",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-07",
+      "rel": "checks",
+      "to": "stage-evaluate"
+    },
+    {
+      "from": "script-check-07",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-08",
+      "rel": "checks",
+      "to": "stage-package"
+    },
+    {
+      "from": "script-check-08",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-09",
+      "rel": "checks",
+      "to": "stage-iterate"
+    },
+    {
+      "from": "script-check-09",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-check-10",
+      "rel": "checks",
+      "to": "stage-package"
+    },
+    {
+      "from": "script-check-10",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "concept-mechanics-and-judgment",
+      "rel": "explains",
+      "to": "ref-format-3"
+    },
+    {
+      "from": "ref-pattern",
+      "rel": "explains",
+      "to": "ref-format-3"
+    }
+  ],
+  "format": 1,
+  "nodes": [
+    {
+      "anchor": "determinism",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-determinism",
+      "kind": "concept",
+      "label": "Determinism"
+    },
+    {
+      "file": "scripts/check.sh",
+      "id": "script-check",
+      "kind": "script",
+      "label": "One-command gate: verify, schema drift, selftest"
+    },
+    {
+      "anchor": "mechanics-and-judgment",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-mechanics-and-judgment",
+      "kind": "concept",
+      "label": "Mechanics and judgment"
+    },
+    {
+      "anchor": "oracles",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-oracles",
+      "kind": "concept",
+      "label": "Oracles"
+    },
+    {
+      "anchor": "coverage",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-coverage",
+      "kind": "concept",
+      "label": "Coverage"
+    },
+    {
+      "anchor": "judgment-checkpoints",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-judgment-checkpoints",
+      "kind": "concept",
+      "label": "Judgment checkpoints"
+    },
+    {
+      "anchor": "trigger-design",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-trigger-design",
+      "kind": "concept",
+      "label": "Trigger design"
+    },
+    {
+      "anchor": "intake-practices",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-intake-practices",
+      "kind": "concept",
+      "label": "Intake practices"
+    },
+    {
+      "anchor": "simple-first-wow-next",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-simple-first-wow-next",
+      "kind": "concept",
+      "label": "Simple first, wow next"
+    },
+    {
+      "anchor": "evidence-and-provenance",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-evidence-and-provenance",
+      "kind": "concept",
+      "label": "Evidence and provenance"
+    },
+    {
+      "anchor": "verify-the-verifier",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-verify-the-verifier",
+      "kind": "concept",
+      "label": "Verify the verifier"
+    },
+    {
+      "file": "references/body-of-knowledge.md",
+      "id": "bok",
+      "kind": "reference",
+      "label": "Body of knowledge"
+    },
+    {
+      "file": "references/pattern.md",
+      "id": "ref-pattern",
+      "kind": "reference",
+      "label": "Spec pattern and mandatory evals"
+    },
+    {
+      "file": "references/extensions.md",
+      "id": "ref-extensions",
+      "kind": "reference",
+      "label": "Reviewed extensions"
+    },
+    {
+      "file": "references/recovery.md",
+      "id": "ref-recovery",
+      "kind": "reference",
+      "label": "Errors and recovery"
+    },
+    {
+      "file": "references/hosts.md",
+      "id": "ref-hosts",
+      "kind": "reference",
+      "label": "Host protocol"
+    },
+    {
+      "file": "references/provenance.md",
+      "id": "ref-provenance",
+      "kind": "reference",
+      "label": "Provenance"
+    },
+    {
+      "file": "references/intake.md",
+      "id": "ref-intake",
+      "kind": "reference",
+      "label": "Intake commands and practice"
+    },
+    {
+      "file": "references/procedure.md",
+      "id": "ref-procedure",
+      "kind": "reference",
+      "label": "Procedure design"
+    },
+    {
+      "file": "references/workflow.md",
+      "id": "ref-workflow",
+      "kind": "reference",
+      "label": "Stage workflow"
+    },
+    {
+      "file": "references/graph.json",
+      "id": "ref-graph",
+      "kind": "reference",
+      "label": "This graph"
+    },
+    {
+      "file": "scripts/generate.py",
+      "id": "script-generate",
+      "kind": "script",
+      "label": "Compiler: check, build, selftest"
+    },
+    {
+      "file": "scripts/runtime.py",
+      "id": "script-runtime",
+      "kind": "script",
+      "label": "Engine runtime copied into every child"
+    },
+    {
+      "file": "scripts/release.py",
+      "id": "script-release",
+      "kind": "script",
+      "label": "Freeze, install, package"
+    },
+    {
+      "file": "scripts/export_schema.py",
+      "id": "script-export-schema",
+      "kind": "script",
+      "label": "Published schema exporter"
+    },
+    {
+      "file": "scripts/intake.py",
+      "id": "script-intake",
+      "kind": "script",
+      "label": "Intake ledger and spec drafter"
+    },
+    {
+      "file": "schemas/spec.schema.json",
+      "id": "schema-spec",
+      "kind": "schema",
+      "label": "Spec format 2 schema"
+    },
+    {
+      "file": "schemas/intake-ledger.schema.json",
+      "id": "schema-ledger",
+      "kind": "schema",
+      "label": "Intake ledger schema"
+    },
+    {
+      "file": "assets/intake/question-bank.json",
+      "id": "asset-question-bank",
+      "kind": "asset",
+      "label": "Question bank"
+    },
+    {
+      "file": "assets/intake/ledger.template.json",
+      "id": "asset-ledger",
+      "kind": "asset",
+      "label": "Ledger template"
+    },
+    {
+      "file": "assets/intake/playback.md.tpl",
+      "id": "asset-playback",
+      "kind": "asset",
+      "label": "Playback template"
+    },
+    {
+      "file": "assets/intake/procedure.md.tpl",
+      "id": "asset-procedure",
+      "kind": "asset",
+      "label": "Procedure template"
+    },
+    {
+      "file": "assets/intake/spec-skeleton.json",
+      "id": "asset-spec-skeleton",
+      "kind": "asset",
+      "label": "Spec skeleton"
+    },
+    {
+      "file": "agents/interviewer.md",
+      "id": "agent-interviewer",
+      "kind": "agent",
+      "label": "Interviewer"
+    },
+    {
+      "file": "agents/spec-author.md",
+      "id": "agent-spec-author",
+      "kind": "agent",
+      "label": "Spec author"
+    },
+    {
+      "file": "agents/eval-designer.md",
+      "id": "agent-eval-designer",
+      "kind": "agent",
+      "label": "Eval designer"
+    },
+    {
+      "file": "agents/red-team.md",
+      "id": "agent-red-team",
+      "kind": "agent",
+      "label": "Red-team reviewer"
+    },
+    {
+      "file": "agents/grader.md",
+      "id": "agent-grader",
+      "kind": "agent",
+      "label": "Independent grader"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-intake",
+      "kind": "stage",
+      "label": "Intake"
+    },
+    {
+      "command": "scripts/intake.py status",
+      "file": "scripts/intake.py",
+      "id": "gate-intake",
+      "kind": "gate",
+      "label": "Intake gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-playback",
+      "kind": "stage",
+      "label": "Playback"
+    },
+    {
+      "command": "scripts/intake.py confirm",
+      "file": "scripts/intake.py",
+      "id": "gate-playback",
+      "kind": "gate",
+      "label": "Playback gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-procedure",
+      "kind": "stage",
+      "label": "Procedure"
+    },
+    {
+      "command": "scripts/intake.py procedure",
+      "file": "scripts/intake.py",
+      "id": "gate-procedure",
+      "kind": "gate",
+      "label": "Procedure gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-spec",
+      "kind": "stage",
+      "label": "Spec"
+    },
+    {
+      "command": "scripts/intake.py fill",
+      "file": "scripts/intake.py",
+      "id": "gate-spec",
+      "kind": "gate",
+      "label": "Spec gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-check",
+      "kind": "stage",
+      "label": "Check"
+    },
+    {
+      "command": "scripts/generate.py check",
+      "file": "scripts/generate.py",
+      "id": "gate-check",
+      "kind": "gate",
+      "label": "Check gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-build",
+      "kind": "stage",
+      "label": "Build"
+    },
+    {
+      "command": "scripts/generate.py build",
+      "file": "scripts/generate.py",
+      "id": "gate-build",
+      "kind": "gate",
+      "label": "Build gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-evaluate",
+      "kind": "stage",
+      "label": "Evaluate"
+    },
+    {
+      "command": "scripts/runtime.py selftest",
+      "file": "scripts/runtime.py",
+      "id": "gate-evaluate",
+      "kind": "gate",
+      "label": "Evaluate gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-iterate",
+      "kind": "stage",
+      "label": "Iterate"
+    },
+    {
+      "command": "scripts/generate.py build",
+      "file": "scripts/generate.py",
+      "id": "gate-iterate",
+      "kind": "gate",
+      "label": "Iterate gate"
+    },
+    {
+      "anchor": "stage-workflow",
+      "file": "references/workflow.md",
+      "id": "stage-package",
+      "kind": "stage",
+      "label": "Package"
+    },
+    {
+      "command": "scripts/runtime.py package",
+      "file": "scripts/runtime.py",
+      "id": "gate-package",
+      "kind": "gate",
+      "label": "Package gate"
+    },
+    {
+      "file": "references/local-changes.md",
+      "id": "ref-local-changes",
+      "kind": "reference",
+      "label": "Local 3.0.1 corrections"
+    },
+    {
+      "file": "references/install.md",
+      "id": "ref-install",
+      "kind": "reference",
+      "label": "Install on the first try: host packaging rules and sources"
+    },
+    {
+      "anchor": "theory-of-mind",
+      "file": "references/body-of-knowledge.md",
+      "id": "concept-theory-of-mind",
+      "kind": "concept",
+      "label": "Theory of mind"
+    },
+    {
+      "file": "references/theory-of-mind.md",
+      "id": "ref-theory-of-mind",
+      "kind": "reference",
+      "label": "Theory of mind across intake, procedure, compiler and generated skills"
+    },
+    {
+      "file": "references/run-receipt.md",
+      "id": "ref-run-receipt",
+      "kind": "reference",
+      "label": "Assert red-proof, run receipt and verifier proposal"
+    },
+    {
+      "command": "scripts/generate.py propose-verifier",
+      "file": "scripts/generate.py",
+      "id": "gate-propose-verifier",
+      "kind": "gate",
+      "label": "Verifier proposal"
+    },
+    {
+      "file": "scripts/checks_common.py",
+      "id": "script-checks-common",
+      "kind": "script",
+      "label": "Shared helpers of the step checks"
+    },
+    {
+      "file": "scripts/check_01_self_evaluate.py",
+      "id": "script-check-01",
+      "kind": "script",
+      "label": "Check 01: the generator passes its own gate"
+    },
+    {
+      "file": "scripts/check_02_intent.py",
+      "id": "script-check-02",
+      "kind": "script",
+      "label": "Check 02: intake ledger COMPLETE"
+    },
+    {
+      "file": "scripts/check_03_spec.py",
+      "id": "script-check-03",
+      "kind": "script",
+      "label": "Check 03: spec passes generate.py check"
+    },
+    {
+      "file": "scripts/check_04_approve_spec.py",
+      "id": "script-check-04",
+      "kind": "script",
+      "label": "Check 04: a person approved this exact spec"
+    },
+    {
+      "file": "scripts/check_05_test_plan.py",
+      "id": "script-check-05",
+      "kind": "script",
+      "label": "Check 05: tests planned from the approved spec"
+    },
+    {
+      "file": "scripts/check_06_build.py",
+      "id": "script-check-06",
+      "kind": "script",
+      "label": "Check 06: BUILT_VERIFIED and bound to the test plan"
+    },
+    {
+      "file": "scripts/check_07_ci.py",
+      "id": "script-check-07",
+      "kind": "script",
+      "label": "Check 07: child selftest and the test report"
+    },
+    {
+      "file": "scripts/check_08_deliver.py",
+      "id": "script-check-08",
+      "kind": "script",
+      "label": "Check 08: the zip is the package and installs"
+    },
+    {
+      "file": "scripts/check_09_feedback.py",
+      "id": "script-check-09",
+      "kind": "script",
+      "label": "Check 09: failing case first, at most three rounds"
+    },
+    {
+      "file": "scripts/check_10_accept.py",
+      "id": "script-check-10",
+      "kind": "script",
+      "label": "Check 10: a person accepted the delivered bytes"
+    },
+    {
+      "file": "references/format-3.md",
+      "id": "ref-format-3",
+      "kind": "reference",
+      "label": "Spec format 3: rubrics, approvals, step checks"
+    }
+  ]
+}

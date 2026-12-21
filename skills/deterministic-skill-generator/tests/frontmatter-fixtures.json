@@ -1,0 +1,37 @@
+[
+  {
+    "name": "folded",
+    "frontmatter": "description: >\n  Builds a weekly operations report from a JSON export.\n  Use when the weekly report is due.\nlicense: MIT\n",
+    "description": "Builds a weekly operations report from a JSON export. Use when the weekly report is due.\n"
+  },
+  {
+    "name": "folded-strip",
+    "frontmatter": "description: >- # host-agnostic\n  Builds a weekly operations report.\n\n  Use when the weekly report is due.\n\nlicense: MIT\n",
+    "description": "Builds a weekly operations report.\nUse when the weekly report is due."
+  },
+  {
+    "name": "literal",
+    "frontmatter": "description: |\n  Builds a weekly operations report.\n  Use when the weekly report is due.\n",
+    "description": "Builds a weekly operations report.\nUse when the weekly report is due.\n"
+  },
+  {
+    "name": "literal-strip",
+    "frontmatter": "description: |-\n    Builds a weekly operations report.\n    Use when the weekly report is due.\nmetadata:\n  family: Meta\n",
+    "description": "Builds a weekly operations report.\nUse when the weekly report is due."
+  },
+  {
+    "name": "single-quoted",
+    "frontmatter": "description: 'Builds the team''s weekly report. Use when it is due.' # owner: ops\n",
+    "description": "Builds the team's weekly report. Use when it is due."
+  },
+  {
+    "name": "double-quoted",
+    "frontmatter": "description: \"Builds the \\\"weekly\\\" report.\n  Use when it is due.\"\n",
+    "description": "Builds the \"weekly\" report. Use when it is due."
+  },
+  {
+    "name": "value-on-next-line",
+    "frontmatter": "description:\n  'Builds the weekly report. Use when it is due.'\n",
+    "description": "Builds the weekly report. Use when it is due."
+  }
+]

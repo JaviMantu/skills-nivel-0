@@ -1,0 +1,1 @@
+Read artifacts/brief.md in full. Approve only if you would hand it to the class as it is. Copy its sha256 from this request; any edit after you read it makes the approval stale.

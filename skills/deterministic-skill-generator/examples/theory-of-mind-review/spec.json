@@ -1,0 +1,390 @@
+{
+  "format": 2,
+  "name": "theory-of-mind-review",
+  "version": "1.0.0",
+  "description": "Reviews a prompt, skill instruction or draft through three minds (executing model, requester, audience) and returns a revised draft. Use before shipping text another mind must act on.",
+  "purpose": "Model what the executing reader can see, what the requester wants and wrongly believes, and what the audience will object to; then revise the draft against that model. Verdict and revision are model judgments; human approval stays pending.",
+  "activation": {
+    "should_trigger": [
+      "Check this skill instruction for things the model cannot know when it runs",
+      "Review this prompt from the point of view of the model that will execute it",
+      "Before I send this brief, predict what the client will object to and revise it"
+    ],
+    "should_not_trigger": [
+      "Translate this prompt into Spanish",
+      "Fix the typos in this paragraph",
+      "Explain what theory of mind means in developmental psychology"
+    ]
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "draft": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 12000
+      },
+      "purpose": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "audience": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "reader_has": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      }
+    },
+    "required": [
+      "draft",
+      "purpose",
+      "audience",
+      "reader_has"
+    ],
+    "additionalProperties": false
+  },
+  "resources": [
+    "references/minds.txt",
+    "references/revise.txt",
+    "assets/review.md",
+    "assets/revised.txt"
+  ],
+  "steps": [
+    {
+      "id": "minds",
+      "action": "checkpoint",
+      "needs": [],
+      "prompt": "references/minds.txt",
+      "context": {
+        "draft": "input.draft",
+        "purpose": "input.purpose",
+        "audience": "input.audience",
+        "reader_has": "input.reader_has"
+      },
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "reader_cannot_see": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxItems": 10
+          },
+          "impossible_instructions": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "instead": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "quote",
+                "instead"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "latent_goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "false_beliefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxItems": 5
+          },
+          "predicted_objection": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ship",
+              "revise"
+            ]
+          }
+        },
+        "required": [
+          "reader_cannot_see",
+          "impossible_instructions",
+          "latent_goal",
+          "false_beliefs",
+          "predicted_objection",
+          "verdict"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "revise",
+      "action": "checkpoint",
+      "needs": [
+        "minds"
+      ],
+      "prompt": "references/revise.txt",
+      "context": {
+        "draft": "input.draft",
+        "purpose": "input.purpose",
+        "audience": "input.audience",
+        "reader_has": "input.reader_has",
+        "minds": "steps.minds"
+      },
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revised": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "revised",
+          "changes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "review",
+      "action": "render",
+      "needs": [
+        "revise"
+      ],
+      "template": "assets/review.md",
+      "format": "text",
+      "output": "artifacts/review.md"
+    },
+    {
+      "id": "revised",
+      "action": "render",
+      "needs": [
+        "revise"
+      ],
+      "template": "assets/revised.txt",
+      "format": "text",
+      "output": "artifacts/revised.txt"
+    }
+  ],
+  "cases": [
+    {
+      "name": "impossible-instruction-revised",
+      "input": {
+        "draft": "Design a landing page. NEVER converge on common choices (Space Grotesk, for example) across generations. Make it beautiful.",
+        "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+        "audience": "The model that executes this instruction, then the designer who reviews its page.",
+        "reader_has": "This instruction and one user request for one page; no earlier outputs and no other users' work."
+      },
+      "responses": [
+        {
+          "reader_cannot_see": [
+            "Its outputs for other requests, so it cannot know which choices are common across generations"
+          ],
+          "impossible_instructions": [
+            {
+              "quote": "NEVER converge on common choices (Space Grotesk, for example) across generations.",
+              "instead": "Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request."
+            }
+          ],
+          "latent_goal": "A page that does not look like every other generated page.",
+          "false_beliefs": [
+            "That the model can see or remember what it produced before"
+          ],
+          "predicted_objection": "The designer will ask what beautiful means for this brand.",
+          "verdict": "revise"
+        },
+        {
+          "revised": "Design a landing page. Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request. State in one line who the page is for and the feeling it must create, and let that line guide every choice.",
+          "changes": [
+            "Replaced the cross-generation rule with an in-request alternative to the default",
+            "Replaced beautiful with a stated audience and feeling the designer can check"
+          ]
+        }
+      ],
+      "expect_status": "COMPLETE",
+      "assertions": [
+        {
+          "ref": "state.steps.minds.verdict",
+          "equals": "revise"
+        },
+        {
+          "ref": "state.steps.revise.changes",
+          "equals": [
+            "Replaced the cross-generation rule with an in-request alternative to the default",
+            "Replaced beautiful with a stated audience and feeling the designer can check"
+          ]
+        },
+        {
+          "ref": "files.artifacts/revised.txt",
+          "equals": "Design a landing page. Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request. State in one line who the page is for and the feeling it must create, and let that line guide every choice.\n"
+        },
+        {
+          "ref": "state.human_approval",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "clean-draft-ships-unchanged",
+      "input": {
+        "draft": "Design a landing page. Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request. State in one line who the page is for and the feeling it must create, and let that line guide every choice.",
+        "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+        "audience": "The model that executes this instruction, then the designer who reviews its page.",
+        "reader_has": "This instruction and one user request for one page; no earlier outputs and no other users' work."
+      },
+      "responses": [
+        {
+          "reader_cannot_see": [],
+          "impossible_instructions": [],
+          "latent_goal": "A page that does not look like every other generated page.",
+          "false_beliefs": [],
+          "predicted_objection": "None serious: the designer can check every rule on the page.",
+          "verdict": "ship"
+        },
+        {
+          "revised": "Design a landing page. Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request. State in one line who the page is for and the feeling it must create, and let that line guide every choice.",
+          "changes": []
+        }
+      ],
+      "expect_status": "COMPLETE",
+      "assertions": [
+        {
+          "ref": "state.steps.minds.verdict",
+          "equals": "ship"
+        },
+        {
+          "ref": "files.artifacts/revised.txt",
+          "equals": "Design a landing page. Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request. State in one line who the page is for and the feeling it must create, and let that line guide every choice.\n"
+        }
+      ]
+    },
+    {
+      "name": "pause-before-modeling",
+      "input": {
+        "draft": "Design a landing page. NEVER converge on common choices (Space Grotesk, for example) across generations. Make it beautiful.",
+        "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+        "audience": "The model that executes this instruction, then the designer who reviews its page.",
+        "reader_has": "This instruction and one user request for one page; no earlier outputs and no other users' work."
+      },
+      "responses": [],
+      "expect_status": "WAITING_FOR_JUDGMENT",
+      "assertions": [
+        {
+          "ref": "state.checkpoint",
+          "equals": "minds"
+        }
+      ]
+    },
+    {
+      "name": "reader-context-missing",
+      "input": {
+        "draft": "Design a landing page. NEVER converge on common choices (Space Grotesk, for example) across generations. Make it beautiful.",
+        "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+        "audience": "The model that executes this instruction, then the designer who reviews its page."
+      },
+      "responses": [],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "input: missing fields"
+    },
+    {
+      "name": "minds-rejected",
+      "input": {
+        "draft": "Design a landing page. NEVER converge on common choices (Space Grotesk, for example) across generations. Make it beautiful.",
+        "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+        "audience": "The model that executes this instruction, then the designer who reviews its page.",
+        "reader_has": "This instruction and one user request for one page; no earlier outputs and no other users' work."
+      },
+      "responses": [
+        {
+          "reader_cannot_see": [
+            "Its outputs for other requests, so it cannot know which choices are common across generations"
+          ],
+          "impossible_instructions": [
+            {
+              "quote": "NEVER converge on common choices (Space Grotesk, for example) across generations.",
+              "instead": "Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request."
+            }
+          ],
+          "latent_goal": "A page that does not look like every other generated page.",
+          "false_beliefs": [
+            "That the model can see or remember what it produced before"
+          ],
+          "predicted_objection": "The designer will ask what beautiful means for this brand.",
+          "verdict": "maybe"
+        }
+      ],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "decision.minds.verdict: invalid enum"
+    },
+    {
+      "name": "revision-rejected",
+      "input": {
+        "draft": "Design a landing page. NEVER converge on common choices (Space Grotesk, for example) across generations. Make it beautiful.",
+        "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+        "audience": "The model that executes this instruction, then the designer who reviews its page.",
+        "reader_has": "This instruction and one user request for one page; no earlier outputs and no other users' work."
+      },
+      "responses": [
+        {
+          "reader_cannot_see": [
+            "Its outputs for other requests, so it cannot know which choices are common across generations"
+          ],
+          "impossible_instructions": [
+            {
+              "quote": "NEVER converge on common choices (Space Grotesk, for example) across generations.",
+              "instead": "Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request."
+            }
+          ],
+          "latent_goal": "A page that does not look like every other generated page.",
+          "false_beliefs": [
+            "That the model can see or remember what it produced before"
+          ],
+          "predicted_objection": "The designer will ask what beautiful means for this brand.",
+          "verdict": "revise"
+        },
+        {
+          "revised": "Design a landing page. Before committing, write down the first typeface, palette and layout that come to mind, treat them as the default and pick a deliberate alternative within this request. State in one line who the page is for and the feeling it must create, and let that line guide every choice."
+        }
+      ],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "decision.revise: missing fields"
+    }
+  ]
+}

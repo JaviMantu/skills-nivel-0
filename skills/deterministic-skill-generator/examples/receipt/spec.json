@@ -1,0 +1,207 @@
+{
+  "format": 2,
+  "name": "demo-receipt",
+  "version": "1.0.0",
+  "description": "Records receipt of a versioned source with a timezone-checked timestamp and a verified SHA-256. Use when an intake log needs mechanical hash and time evidence, not approval.",
+  "purpose": "Synthetic demo: a trusted Python extension verifies the timestamp and hash, then the record is selected and rendered. It never approves documents.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "string",
+        "minLength": 1
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "actor": {
+        "type": "string",
+        "minLength": 1
+      },
+      "received_at": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source_text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source_sha256": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "document",
+      "version",
+      "actor",
+      "received_at",
+      "source_text",
+      "source_sha256"
+    ],
+    "additionalProperties": false
+  },
+  "resources": [
+    "assets/receipt.md",
+    "assets/receipt.html",
+    "assets/style.css",
+    "assets/report.js",
+    "extensions/source-proof.py",
+    "references/source-proof-review.md"
+  ],
+  "steps": [
+    {
+      "id": "source-proof",
+      "action": "code",
+      "needs": [],
+      "program": "extensions/source-proof.py",
+      "runtime": "python",
+      "context": {
+        "received_at": "input.received_at",
+        "source_text": "input.source_text",
+        "source_sha256": "input.source_sha256"
+      },
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "verified_sha256": {
+            "type": "string",
+            "minLength": 64
+          },
+          "timezone_present": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "verified_sha256",
+          "timezone_present"
+        ],
+        "additionalProperties": false
+      },
+      "timeout": 10,
+      "review": "references/source-proof-review.md"
+    },
+    {
+      "id": "record",
+      "action": "select",
+      "needs": [
+        "source-proof"
+      ],
+      "from": "input",
+      "fields": {
+        "document": "document",
+        "version": "version",
+        "actor": "actor",
+        "received_at": "received_at"
+      },
+      "output": "artifacts/receipt.json"
+    },
+    {
+      "id": "markdown",
+      "action": "render",
+      "needs": [
+        "record",
+        "source-proof"
+      ],
+      "template": "assets/receipt.md",
+      "format": "markdown",
+      "output": "artifacts/receipt.md"
+    },
+    {
+      "id": "html",
+      "action": "render",
+      "needs": [
+        "record",
+        "source-proof"
+      ],
+      "template": "assets/receipt.html",
+      "format": "html",
+      "output": "artifacts/index.html"
+    },
+    {
+      "id": "style",
+      "action": "copy",
+      "needs": [],
+      "resource": "assets/style.css",
+      "output": "artifacts/style.css"
+    },
+    {
+      "id": "interaction",
+      "action": "copy",
+      "needs": [],
+      "resource": "assets/report.js",
+      "output": "artifacts/report.js"
+    }
+  ],
+  "cases": [
+    {
+      "name": "receipt-bound-source",
+      "input": {
+        "document": "fuente-demo.md",
+        "version": "0.1",
+        "actor": "Operador DEMO",
+        "received_at": "2026-10-21T10:00:00-05:00",
+        "source_text": "Fuente sintética de recepción.",
+        "source_sha256": "d0602d7206f149050539c8298033e4087744a69ba9ea5dbc25ae6411a65d5509"
+      },
+      "responses": [],
+      "expect_status": "COMPLETE",
+      "assertions": [
+        {
+          "ref": "state.steps.record.version",
+          "equals": "0.1"
+        },
+        {
+          "ref": "state.steps.source-proof.verified_sha256",
+          "equals": "d0602d7206f149050539c8298033e4087744a69ba9ea5dbc25ae6411a65d5509"
+        },
+        {
+          "ref": "state.steps.record.actor",
+          "equals": "Operador DEMO"
+        }
+      ]
+    },
+    {
+      "name": "wrong-source-hash",
+      "input": {
+        "document": "fuente-demo.md",
+        "version": "0.1",
+        "actor": "Operador DEMO",
+        "received_at": "2026-10-21T10:00:00-05:00",
+        "source_text": "Fuente sintética de recepción.",
+        "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "responses": [],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "Code failed"
+    },
+    {
+      "name": "missing-actor",
+      "input": {
+        "document": "fuente-demo.md",
+        "version": "0.1",
+        "received_at": "2026-10-21T10:00:00-05:00",
+        "source_text": "Fuente sintética de recepción.",
+        "source_sha256": "d0602d7206f149050539c8298033e4087744a69ba9ea5dbc25ae6411a65d5509"
+      },
+      "responses": [],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "missing fields"
+    }
+  ],
+  "activation": {
+    "should_trigger": [
+      "Log receipt of this source version with its hash and timestamp",
+      "Record that we received document v3 and prove the text hash matches",
+      "Create an intake receipt with SHA-256 evidence for this file"
+    ],
+    "should_not_trigger": [
+      "Approve this document for publication",
+      "Compute the hash of this file and nothing else",
+      "Decide whether this source is trustworthy"
+    ]
+  }
+}

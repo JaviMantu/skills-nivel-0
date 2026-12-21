@@ -1,0 +1,76 @@
+{
+  "format": 2,
+  "name": "tom-en",
+  "version": "1.0.0",
+  "description": "Model theory-of-mind fixture: a checkpoint prompt that asks for state the model cannot see. Use only inside the generator self-evaluation.",
+  "purpose": "the prompt presupposes memory beyond the request, so validation must reject it before any build",
+  "activation": {
+    "should_trigger": [
+      "tom trigger one",
+      "tom trigger two",
+      "tom trigger three"
+    ],
+    "should_not_trigger": [
+      "tom near miss one",
+      "tom near miss two",
+      "tom near miss three"
+    ]
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": "string",
+        "maxLength": 100
+      }
+    },
+    "required": [
+      "x"
+    ],
+    "additionalProperties": false
+  },
+  "resources": [
+    "references/p.txt"
+  ],
+  "steps": [
+    {
+      "id": "cp",
+      "action": "checkpoint",
+      "needs": [],
+      "prompt": "references/p.txt",
+      "context": {
+        "x": "input.x"
+      },
+      "response_schema": {
+        "type": "string",
+        "maxLength": 100
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "ok",
+      "input": {
+        "x": "a"
+      },
+      "responses": [
+        "b"
+      ],
+      "expect_status": "COMPLETE",
+      "assertions": [
+        {
+          "ref": "state.steps.cp",
+          "equals": "b"
+        }
+      ]
+    },
+    {
+      "name": "bad",
+      "input": {},
+      "responses": [],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "input: missing fields"
+    }
+  ]
+}

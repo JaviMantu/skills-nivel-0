@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-15",
+  "runs": 3,
+  "router": "claude-sonnet subagents",
+  "rule": "clear 3/3; frontier 2/3 per case and >=90% of frontier cases",
+  "how": "A model routes each request with only the descriptions of a catalog (the three kit skills plus eight distractors), shuffled in every run; each run is a fresh subagent with no shared context.",
+  "verdict": "PASS",
+  "cases": [
+    {
+      "query": "Make this onboarding skill deterministic so it runs the same in ChatGPT and Claude",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Compile this spec.json into an executable skill with tests",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Turn these five intake steps into a script-backed skill with behavioral evals",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Prove that my report skill replays byte-identically from stored decisions",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Build a skill whose model judgments are explicit checkpoints and everything else is code",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Harden this workflow skill so it self-tests and refuses weak eval cases",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Package this generated skill as a zip I can upload to ChatGPT",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "My skill passes its tests but I suspect the oracles are trivial; enforce real coverage",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Improve the wording of my SKILL.md description so it triggers more often",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "skill-creator",
+        "skill-creator",
+        "skill-creator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Write a quick prose skill with tips for code review",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "skill-creator",
+        "skill-creator",
+        "skill-creator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Draft a one-off prompt to summarize this meeting",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "prompt-writer",
+        "prompt-writer",
+        "prompt-writer"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Create a skill.yaml spec for an agent ecosystem with security checkpoints",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "otra skill",
+        "otra skill",
+        "otra skill"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Brainstorm marketing slogans for a product launch",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "copywriter",
+        "copywriter",
+        "copywriter"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Review this pull request for bugs",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "code-review",
+        "code-review",
+        "code-review"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Explain what a Claude skill is",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "explainer",
+        "explainer",
+        "explainer"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Install the toolkit plugin from the marketplace",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "plugin-installer",
+        "plugin-installer",
+        "plugin-installer"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Help me design a skill that turns our weekly ops tracker export into a header file; ask me whatever you need first",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "i want a repeatable skill for checking supplier invoices against the PO but i'm not sure what it needs, interview me and build it",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Before you build the deterministic skill, ask me for real input and output examples and confirm what you understood",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "We keep doing the same onboarding checklist by hand; figure out with me what can be scripted and turn it into a tested skill",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "deterministic-skill-generator",
+        "deterministic-skill-generator",
+        "deterministic-skill-generator"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Interview me about my career goals and help me plan next quarter",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "coach",
+        "coach",
+        "coach"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Run a discovery workshop agenda for our new CRM rollout with stakeholders",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "process-mapper",
+        "process-mapper",
+        "process-mapper"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Ask me questions to fill out this customer intake form for a new client",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "otra skill",
+        "otra skill",
+        "otra skill"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Map our approval process as-is and suggest where the bottlenecks are",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "process-mapper",
+        "process-mapper",
+        "process-mapper"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "draft": "Design a landing page. NEVER converge on common choices (Space Grotesk, for example) across generations. Make it beautiful.",
+  "purpose": "Get distinctive frontend designs from the model instead of its statistical default.",
+  "audience": "The model that executes this instruction, then the designer who reviews its page.",
+  "reader_has": "This instruction and one user request for one page; no earlier outputs and no other users' work."
+}

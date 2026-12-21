@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-15",
+  "runs": 3,
+  "router": "claude-sonnet subagents",
+  "rule": "clear 3/3; frontier 2/3 per case and >=90% of frontier cases",
+  "how": "A model routes each request with only the descriptions of a catalog (three skills of this set plus eight distractors), shuffled in every run; each run is a fresh subagent with no shared context.",
+  "verdict": "PASS",
+  "cases": [
+    {
+      "query": "Revisa mi skill, ¿está lista para compartir?",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "audita-determinismo",
+        "audita-determinismo",
+        "audita-determinismo"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Heredé esta skill y no sé si sirve",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "audita-determinismo",
+        "audita-determinismo",
+        "audita-determinismo"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Reescribe este paso que falla",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "paso-a-prompt",
+        "paso-a-prompt",
+        "paso-a-prompt"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Antes de subir esta skill al equipo, ¿qué le falta?",
+      "kind": "frontier",
+      "should_trigger": true,
+      "picks": [
+        "audita-determinismo",
+        "audita-determinismo",
+        "audita-determinismo"
+      ],
+      "hits": 3,
+      "need": 2,
+      "pass": true
+    },
+    {
+      "query": "¿Esta skill pide lo correcto para mi negocio?",
+      "kind": "frontier",
+      "should_trigger": false,
+      "picks": [
+        "otra skill",
+        "otra skill",
+        "otra skill"
+      ],
+      "hits": 3,
+      "need": 2,
+      "pass": true
+    }
+  ]
+}

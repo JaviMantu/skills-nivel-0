@@ -1,0 +1,26 @@
+{
+ "clear": [
+  {
+   "query": "Este paso de mi skill falla a veces, reescríbelo",
+   "expect": true
+  },
+  {
+   "query": "Convierte este paso en un prompt con variables y SPEC",
+   "expect": true
+  },
+  {
+   "query": "Revisa mi skill entera antes de publicarla",
+   "expect": false
+  }
+ ],
+ "frontier": [
+  {
+   "query": "Arma el paso 3 de mi skill nueva, el que extrae riesgos",
+   "expect": true
+  },
+  {
+   "query": "Escríbeme un prompt suelto para resumir un correo",
+   "expect": false
+  }
+ ]
+}

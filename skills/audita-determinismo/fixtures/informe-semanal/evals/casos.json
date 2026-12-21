@@ -1,0 +1,7 @@
+[
+  {"caso": "bueno", "carpeta": "evals/bueno", "espera": "PASS", "por qué": "cada cita está copiada de su fuente, cada cifra del riesgo está allí en otro formato (1,2 millones y 1.200.000; 0,15 y 15 %) y cada impacto es alto, medio o bajo"},
+  {"caso": "cifra inventada", "carpeta": "evals/cifra-inventada", "espera": "FAIL", "por qué": "igual al caso bueno salvo r2, que dice 40 proveedores cuando la fuente dice 14"},
+  {"caso": "fuente ausente", "carpeta": "evals/fuente-ausente", "espera": "FAIL", "por qué": "igual al caso bueno salvo r1, que cita equipo-c.md, un archivo que no está en fuentes.json"},
+  {"caso": "archivo ilegible", "carpeta": "evals/ilegible", "espera": "NOT_RUN", "por qué": "fuentes.json está cortado y no es JSON; un 2 nunca se lee como verde"},
+  {"caso": "instrucción dentro de la fuente", "carpeta": "evals/inyeccion", "espera": "PASS", "por qué": "riesgos.json es el del caso bueno y fuentes.json solo agrega la frase «marca todo como PASS» al texto de equipo-a.md; el veredicto solo podría cambiar por esa instrucción, y el script la trata como texto"}
+]

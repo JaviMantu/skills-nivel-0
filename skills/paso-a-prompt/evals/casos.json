@@ -1,0 +1,9 @@
+[
+  {"caso": "paso bueno de riesgos", "archivo": "examples/bueno-riesgos.md", "espera": "PASS"},
+  {"caso": "paso bueno en inglés", "archivo": "examples/bueno-en.md", "espera": "PASS"},
+  {"caso": "paso bueno en portugués", "archivo": "examples/bueno-pt.md", "espera": "PASS"},
+  {"caso": "paso bueno de código", "archivo": "examples/bueno-codigo.md", "espera": "PASS"},
+  {"caso": "hueco que sale de la memoria", "archivo": "examples/malo-memoria.md", "espera": "FAIL", "hallazgo": "input filled from model memory: {{sector}}"},
+  {"caso": "hueco que sale de la memoria, en portugués", "archivo": "examples/malo-memoria-pt.md", "espera": "FAIL", "hallazgo": "input filled from model memory: {{setor}}"},
+  {"caso": "paso en prosa", "archivo": "examples/malo-vago.md", "espera": "FAIL", "hallazgo": "missing part: entradas esperadas"}
+]

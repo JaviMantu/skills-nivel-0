@@ -1,0 +1,8 @@
+{
+  "document": "fuente-demo.md",
+  "version": "0.1",
+  "actor": "Operador DEMO",
+  "received_at": "2026-10-21T10:00:00-05:00",
+  "source_text": "Fuente sintética de recepción.",
+  "source_sha256": "d0602d7206f149050539c8298033e4087744a69ba9ea5dbc25ae6411a65d5509"
+}

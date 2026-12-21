@@ -1,0 +1,15 @@
+{
+  "activation": {
+    "should_not_trigger": [],
+    "should_trigger": []
+  },
+  "cases": [],
+  "description": "TODO(judgment): what the skill does and when to use it, 80-1024 characters, no angle brackets, different from purpose",
+  "format": 2,
+  "input_schema": {},
+  "name": "",
+  "purpose": "",
+  "resources": "TODO(judgment): list the templates, prompts and reviewed programs the steps use (assets/, references/, extensions/)",
+  "steps": "",
+  "version": "0.1.0"
+}

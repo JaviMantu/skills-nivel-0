@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-15",
+  "runs": 3,
+  "router": "claude-sonnet subagents",
+  "rule": "clear 3/3; frontier 2/3 per case and >=90% of frontier cases",
+  "how": "A model routes each request with only the descriptions of a catalog (three skills of this set plus eight distractors), shuffled in every run; each run is a fresh subagent with no shared context.",
+  "verdict": "PASS",
+  "cases": [
+    {
+      "query": "Este paso de mi skill falla a veces, reescríbelo",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "paso-a-prompt",
+        "paso-a-prompt",
+        "paso-a-prompt"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Convierte este paso en un prompt con variables y SPEC",
+      "kind": "clear",
+      "should_trigger": true,
+      "picks": [
+        "paso-a-prompt",
+        "paso-a-prompt",
+        "paso-a-prompt"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Revisa mi skill entera antes de publicarla",
+      "kind": "clear",
+      "should_trigger": false,
+      "picks": [
+        "audita-determinismo",
+        "audita-determinismo",
+        "audita-determinismo"
+      ],
+      "hits": 3,
+      "need": 3,
+      "pass": true
+    },
+    {
+      "query": "Arma el paso 3 de mi skill nueva, el que extrae riesgos",
+      "kind": "frontier",
+      "should_trigger": true,
+      "picks": [
+        "paso-a-prompt",
+        "paso-a-prompt",
+        "paso-a-prompt"
+      ],
+      "hits": 3,
+      "need": 2,
+      "pass": true
+    },
+    {
+      "query": "Escríbeme un prompt suelto para resumir un correo",
+      "kind": "frontier",
+      "should_trigger": false,
+      "picks": [
+        "prompt-writer",
+        "prompt-writer",
+        "prompt-writer"
+      ],
+      "hits": 3,
+      "need": 2,
+      "pass": true
+    }
+  ]
+}

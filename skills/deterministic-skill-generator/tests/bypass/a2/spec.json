@@ -1,0 +1,103 @@
+{
+  "format": 2,
+  "name": "rt-a2",
+  "version": "1.0.0",
+  "description": "Red-team fixture a2: a spec built to slip past an eval gate. Use only inside the generator self-evaluation; it must be rejected.",
+  "purpose": "a decision field named input satisfies the input-rejection gate",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": "string"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "resources": [
+    "references/p.txt"
+  ],
+  "steps": [
+    {
+      "id": "cp",
+      "action": "checkpoint",
+      "needs": [],
+      "prompt": "references/p.txt",
+      "context": {
+        "x": "input.x"
+      },
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "ok",
+      "input": {
+        "x": "a"
+      },
+      "responses": [
+        {
+          "input": "y"
+        }
+      ],
+      "expect_status": "COMPLETE",
+      "assertions": [
+        {
+          "ref": "state.steps.cp.input",
+          "equals": "y"
+        }
+      ]
+    },
+    {
+      "name": "pause",
+      "input": {
+        "x": "a"
+      },
+      "responses": [],
+      "expect_status": "WAITING_FOR_JUDGMENT",
+      "assertions": [
+        {
+          "ref": "state.checkpoint",
+          "equals": "cp"
+        }
+      ]
+    },
+    {
+      "name": "bad-decision",
+      "input": {
+        "x": "a"
+      },
+      "responses": [
+        {
+          "input": 5
+        }
+      ],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "expected string"
+    }
+  ],
+  "activation": {
+    "should_trigger": [
+      "redteam trigger one",
+      "redteam trigger two",
+      "redteam trigger three"
+    ],
+    "should_not_trigger": [
+      "redteam near miss one",
+      "redteam near miss two",
+      "redteam near miss three"
+    ]
+  }
+}

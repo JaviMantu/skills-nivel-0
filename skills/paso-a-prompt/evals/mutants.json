@@ -1,0 +1,367 @@
+{
+ "base": "examples/bueno-riesgos.md",
+ "mutants": [
+  {
+   "id": "no done",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.\n",
+   "new": "",
+   "expect": "missing part: terminado",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "no situation",
+   "old": "S · Situación: el paso 1 dejó fuentes.json con los informes de la semana {{semana}}, uno por equipo.\n",
+   "new": "",
+   "expect": "missing part: situación",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "no who",
+   "old": "Quién: modelo\n",
+   "new": "",
+   "expect": "missing part: quién",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "bad who",
+   "old": "Quién: modelo",
+   "new": "Quién: el equipo",
+   "expect": "who must be persona, modelo or código",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "undeclared blank",
+   "old": "lees solo fuentes.json.",
+   "new": "lees solo fuentes.json del cliente {{cliente}}.",
+   "expect": "input without declaration in expected inputs: {{cliente}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "input with spaces",
+   "old": "lees solo fuentes.json.",
+   "new": "lees solo {{nombre del cliente}}.",
+   "expect": "write {{nombre_del_cliente}}",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "memory through context",
+   "old": "sale de la persona; por defecto",
+   "new": "sale del contexto general del modelo; por defecto",
+   "expect": "input filled from model memory: {{umbral}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "no origin",
+   "old": "sale de la persona; por defecto",
+   "new": "lo eliges bien; por defecto",
+   "expect": "input without origin: {{umbral}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "substring origin",
+   "old": "sale de la persona; por defecto",
+   "new": "estilo personalizado; por defecto",
+   "expect": "input without origin: {{umbral}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "no class",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona.",
+   "expect": "input without gap treatment: {{umbral}}",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "substring class",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona, impacto inferior.",
+   "expect": "input without gap treatment: {{umbral}}",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "unused blank",
+   "old": "- {{umbral}}:",
+   "new": "- {{tono}}: sale de la persona; por defecto: neutro.\n- {{umbral}}:",
+   "expect": "input declared but never used: {{tono}}",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "vague done",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: listo.",
+   "expect": "done is not checkable",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "done with a verb and nothing to look at",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: el resultado está bien y es útil.",
+   "expect": "done is not checkable",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "empty done",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado:",
+   "expect": "missing part: terminado",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "no expectations",
+   "old": "E · Expectativas:\n",
+   "new": "",
+   "expect": "missing part: expectativas",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "origin without a source",
+   "old": "sale de la persona; por defecto",
+   "new": "sale de algún lado; por defecto",
+   "expect": "input without origin: {{umbral}}",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "source without an origin",
+   "old": "sale de la persona; por defecto",
+   "new": "umbral.md; por defecto",
+   "expect": "input without origin: {{umbral}}",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "vague output",
+   "old": "- Salida: riesgos.json, una lista;",
+   "new": "- Salida: una lista bien hecha;",
+   "expect": "output does not say where",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "missing without action",
+   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
+   "new": "- Si falta un dato: ok.",
+   "expect": "if data is missing says no action",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "ritual",
+   "old": "lees solo fuentes.json.",
+   "new": "lees solo fuentes.json. IMPORTANTE: piensa paso a paso.",
+   "expect": "ritual",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "code without script",
+   "old": "Quién: modelo",
+   "new": "Quién: código",
+   "expect": "a code step must name the script",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "memory after a clause",
+   "old": "sale de la persona; por defecto",
+   "new": "sale de la persona; si no la da, la sabes de siempre; por defecto",
+   "expect": "input filled from model memory: {{umbral}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "done with «cada» and no object",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: revisa cada cosa con buen criterio y ya.",
+   "expect": "done is not checkable",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "done counting no artifact",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: pon 3 cosas en la respuesta ya ahora mismo.",
+   "expect": "done is not checkable",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "missing with «para» as preposition",
+   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
+   "new": "- Si falta un dato: no pasa nada para nadie, es normal.",
+   "expect": "if data is missing says no action",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "declaration without colon",
+   "old": "- {{umbral}}:",
+   "new": "- {{umbral}}",
+   "expect": "input declaration lacks the colon: write - {{umbral}}:",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "memory word inside a default",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona; por defecto: lo que sabes del sector.",
+   "expect": "input filled from model memory: {{umbral}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "file named without a check",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: revisa fuentes.json con buen criterio, sin prisa.",
+   "expect": "done is not checkable",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "«y para» as a preposition",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona, y para el comité.",
+   "expect": "input without gap treatment: {{umbral}}",
+   "categoria": "forma",
+   "critico": false
+  }
+ ],
+ "still_pass": [
+  {
+   "id": "negated memory",
+   "old": "sale de la persona; por defecto",
+   "new": "sale de la persona, nunca de la memoria del modelo; por defecto"
+  },
+  {
+   "id": "quoted ritual",
+   "old": "lees solo fuentes.json.",
+   "new": "lees solo fuentes.json. La palabra «IMPORTANTE» no es una regla."
+  },
+  {
+   "id": "fenced template",
+   "old": "lees solo fuentes.json.",
+   "new": "lees solo fuentes.json.\n```text\n- {{x}}: ...\n```"
+  },
+  {
+   "id": "crlf",
+   "old": "\n",
+   "new": "\r\n"
+  },
+  {
+   "id": "bold labels",
+   "old": "Quién: modelo",
+   "new": "**Quién:** modelo"
+  },
+  {
+   "id": "origin file named general",
+   "old": "sale de la persona; por defecto",
+   "new": "sale de datos/general.md; por defecto"
+  },
+  {
+   "id": "origin file named modelo",
+   "old": "sale de la persona; por defecto",
+   "new": "sale de modelo.json; por defecto"
+  },
+  {
+   "id": "done as one per item",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: riesgos.json tiene una línea por cada riesgo citado."
+  },
+  {
+   "id": "done as exit code",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: el script de cifras sale con 0 sobre riesgos y fuentes."
+  },
+  {
+   "id": "missing that stops",
+   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
+   "new": "- Si falta un dato: muestra el mensaje y para."
+  },
+  {
+   "id": "missing that asks and stops",
+   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
+   "new": "- Si falta un dato: pregunta «¿Cuál falta?» y para."
+  },
+  {
+   "id": "origin «se infiere de»",
+   "old": "sale de la persona; por defecto",
+   "new": "se infiere de fuentes.json, campo umbral; por defecto"
+  },
+  {
+   "id": "origin «viene del»",
+   "old": "sale de la persona; por defecto",
+   "new": "viene del paso 1, campo umbral; por defecto"
+  },
+  {
+   "id": "origin «lo da la persona»",
+   "old": "sale de la persona; por defecto",
+   "new": "lo da la persona; por defecto"
+  },
+  {
+   "id": "gap treated by «indaga en»",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona; si es hueco, indaga en fuentes.json, campo umbral."
+  },
+  {
+   "id": "class «responde estado: error y para»",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona. Si no la da, responde estado: error y para."
+  },
+  {
+   "id": "class «usa el de la sesión»",
+   "old": "sale de la persona; por defecto: alto y medio.",
+   "new": "sale de la persona; si no la da, usa el de la sesión."
+  },
+  {
+   "id": "default with «general»",
+   "old": "por defecto: alto y medio.",
+   "new": "por defecto: alcance general."
+  },
+  {
+   "id": "default with «modelo»",
+   "old": "por defecto: alto y medio.",
+   "new": "por defecto: el modelo de negocio base."
+  },
+  {
+   "id": "default with «conocimiento»",
+   "old": "por defecto: alto y medio.",
+   "new": "por defecto: conocimiento previo del cliente."
+  },
+  {
+   "id": "short done with a file",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: `riesgos.json` existe."
+  },
+  {
+   "id": "short done with an exit code",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: sale con 0."
+  },
+  {
+   "id": "done with a table",
+   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: cada riesgo aparece en la tabla de la respuesta, con «sin problema» si no tiene ninguno."
+  },
+  {
+   "id": "missing with «ponlo en»",
+   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
+   "new": "- Si falta un dato: no lo inventes; ponlo en las preguntas abiertas."
+  }
+ ]
+}

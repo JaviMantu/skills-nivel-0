@@ -1,0 +1,123 @@
+[
+  {
+    "name": "reserved-word-claude",
+    "folder": "claude-notes",
+    "error_contains": "reserved word"
+  },
+  {
+    "name": "reserved-word-anthropic",
+    "folder": "my-anthropic-helper",
+    "error_contains": "reserved word"
+  },
+  {
+    "name": "path-with-space",
+    "add": {
+      "assets/my file.md": "x"
+    },
+    "error_contains": "not portable ASCII"
+  },
+  {
+    "name": "path-non-ascii",
+    "add": {
+      "references/guía.md": "x"
+    },
+    "error_contains": "not portable ASCII"
+  },
+  {
+    "name": "hidden-os-file",
+    "add": {
+      ".DS_Store": "x"
+    },
+    "error_contains": "not portable ASCII"
+  },
+  {
+    "name": "second-skill-md",
+    "add": {
+      "references/skill.md": "x"
+    },
+    "error_contains": "exactly one SKILL.md"
+  },
+  {
+    "name": "too-many-files",
+    "many_files": 200,
+    "error_contains": "more than 200 files"
+  },
+  {
+    "name": "file-over-25-mb",
+    "add_bytes": {
+      "assets/big.bin": 26214401
+    },
+    "error_contains": "file over 25 MB"
+  },
+  {
+    "name": "package-over-30-mb",
+    "add_bytes": {
+      "assets/a.bin": 16777216,
+      "assets/b.bin": 16777216
+    },
+    "error_contains": "over 30 MB uncompressed"
+  },
+  {
+    "name": "path-over-200-chars",
+    "add": {
+      "references/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/deep-folder-name/x.md": "x"
+    },
+    "error_contains": "path over 200 characters"
+  },
+  {
+    "name": "frontmatter-name-mismatch",
+    "name_field": "other-name",
+    "error_contains": "must equal the folder name"
+  },
+  {
+    "name": "description-empty",
+    "description": "",
+    "error_contains": "description must have 1-1024"
+  },
+  {
+    "name": "description-angle-brackets",
+    "description": "Builds <b>reports</b> from JSON. Use when a weekly report is needed.",
+    "error_contains": "must not contain < or >"
+  },
+  {
+    "name": "skill-md-over-500-lines",
+    "body_lines": 520,
+    "error_contains": "SKILL.md over 500 lines"
+  },
+  {
+    "name": "frontmatter-not-at-byte-0",
+    "prefix": "\n",
+    "error_contains": "--- frontmatter block at byte 0"
+  },
+  {
+    "name": "short-description-too-long",
+    "short": "Builds weekly operations reports from JSON exports with literal oracles",
+    "error_contains": "short_description must have 25-64"
+  },
+  {
+    "name": "default-prompt-without-name",
+    "prompt": "Use this skill to build the report.",
+    "error_contains": "must mention $demo-install"
+  },
+  {
+    "name": "description-over-1024",
+    "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "error_contains": "description must have 1-1024"
+  },
+  {
+    "name": "nested-skill-archive",
+    "add": {
+      "assets/previous.skill": "x"
+    },
+    "error_contains": "archive inside the package"
+  },
+  {
+    "name": "all-problems-reported-at-once",
+    "folder": "claude-notes",
+    "add": {
+      "assets/my file.md": "x",
+      "assets/old.zip": "x"
+    },
+    "error_contains": "Install: 3 problem(s): name contains a reserved word (anthropic, claude): claude-notes; path is not portable ASCII [A-Za-z0-9._-] without a leading dot: assets/my file.md; archive inside the package"
+  }
+]

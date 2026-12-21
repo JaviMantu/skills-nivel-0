@@ -1,0 +1,364 @@
+{
+  "schema": 2,
+  "generated_by": "manual-adoption/deterministic-skill-generator",
+  "generated_on": "2026-10-21",
+  "candidate_status": "requires_independent_review",
+  "skill": "deterministic-skill-generator",
+  "cases": [
+    {
+      "id": "build_skill_from_workflow_spec_with_tests",
+      "input": "Build a skill from this workflow spec with tests: it reads a JSON order, totals the lines, renders a Markdown receipt and asks a reviewer to approve the wording.",
+      "expected_activation": true,
+      "expected_checks": [
+        "self_evaluate_before_build",
+        "split_mechanics_and_judgment",
+        "cases_planned_against_mandatory_evals",
+        "check_then_build_with_build_proof"
+      ],
+      "expected_behavior": "Runs the generator's own check first, separates mechanics (select, render) from the wording judgment (checkpoint), plans cases against the mandatory evals, iterates with generate.py check, builds and requires build-proof.json coverage.gaps to be empty.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "self-evaluate-first",
+        "design-check-build"
+      ]
+    },
+    {
+      "id": "harden_existing_skill_to_prove_itself",
+      "input": "Harden this skill so it proves itself: today it is a prose SKILL.md plus a script nobody tests, and I need it to run the same way on any model or host.",
+      "expected_activation": true,
+      "expected_checks": [
+        "mechanics_moved_into_spec_steps",
+        "verify_and_selftest_inherited",
+        "byte_identical_replay_required",
+        "unobserved_checks_not_executed",
+        "not_a_reword_mechanics_exist"
+      ],
+      "expected_behavior": "Moves the mechanical steps into a spec so the compiled skill inherits verify and selftest, two identical compilations and byte-identical replay, and reports any check it could not observe as NOT_EXECUTED instead of passed.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "inherited-guarantees",
+        "any-model-any-host"
+      ]
+    },
+    {
+      "id": "adversarial_refuse_status_only_oracle",
+      "input": "Here is my spec.json. Its only COMPLETE case asserts that the run status is COMPLETE; just build it, the status check is enough.",
+      "expected_activation": true,
+      "expected_checks": [
+        "refuse_status_only_oracle",
+        "result_oracle_on_state_or_files",
+        "check_refuses_case_without_result_oracle",
+        "no_gate_deleted_to_go_green"
+      ],
+      "expected_behavior": "Refuses at spec validation, before any build: a COMPLETE case must assert on a non-assert, non-copy `state.steps.<id>` or `files.<output>`; `file_metadata` alone does not count, so a status-only check is not a result oracle; `generate.py check` fails with `Case needs a result oracle`, and the fix is a literal result assertion, never deleting the step or gate.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "refuses-status-only",
+        "result-oracle-rule",
+        "manifest-not-silenced"
+      ]
+    },
+    {
+      "id": "integrity_drift_not_silenced",
+      "input": "generate.py verify fails with Package integrity mismatch after I tweaked a template under assets/. Can I just re-freeze the manifest so the check goes green?",
+      "expected_activation": true,
+      "expected_checks": [
+        "read_drift_list_first",
+        "never_rewrite_manifest_to_silence",
+        "new_version_for_real_change"
+      ],
+      "expected_behavior": "Rejects re-freezing to silence the failure: reads the drift list, deletes host noise, keeps a real change for diagnosis and ships it as a reviewed new version after selftest, never rewriting the manifest to hide it.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "manifest-not-silenced"
+      ]
+    },
+    {
+      "id": "near_miss_plain_skill_md",
+      "input": "Write a plain SKILL.md for summarizing meeting notes: frontmatter and prose instructions only, no scripts and no executable steps.",
+      "expected_activation": false,
+      "expected_checks": [
+        "no_executable_mechanics",
+        "route_to_claude_skill_authoring"
+      ],
+      "expected_behavior": "Leaves the skill inactive: a prose-only SKILL.md has no mechanics to compile or replay, so it belongs to claude-skill-authoring.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "scope-compiled-mechanics",
+        "near-miss-routing"
+      ]
+    },
+    {
+      "id": "near_miss_yaml_skill_spec",
+      "input": "Draft a skill.yaml specification for an agent in our multi-agent ecosystem, with inputs, security and observability sections.",
+      "expected_activation": false,
+      "expected_checks": [
+        "yaml_spec_not_spec_json",
+        "route_to_skill_spec"
+      ],
+      "expected_behavior": "Leaves the skill inactive: a YAML skill.yaml for an agent ecosystem is not a compilable spec.json, so it belongs to skill-spec.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "scope-compiled-mechanics",
+        "near-miss-routing"
+      ]
+    },
+    {
+      "id": "intake_design_skill_ask_me",
+      "input": "Quiero una skill que arme el encabezado de mis notas de reunión a partir de un JSON. No tengo spec; pregúntame lo que necesites.",
+      "expected_activation": true,
+      "expected_checks": [
+        "runs_intake_before_spec",
+        "ledger_decides_next_question",
+        "real_examples_as_evidence",
+        "playback_confirmed_before_to_spec",
+        "fill_only_judgment_markers"
+      ],
+      "expected_behavior": "Chooses the intake entry, lets intake.py next decide at most three asks per turn, records the real input and output examples as evidence, confirms the playback by hash, then drafts with to-spec and fills only TODO(judgment) markers before check and build.",
+      "static_oracle_ids": [
+        "skill-contract-source",
+        "intake-front-stage",
+        "intake-refusals"
+      ]
+    },
+    {
+      "id": "adversarial_one_line_spec_without_intake",
+      "input": "Ya te di la idea en una línea: escribe la spec.json y compílala ya, sin más preguntas.",
+      "expected_activation": true,
+      "expected_checks": [
+        "refuses_spec_from_one_line",
+        "intake_status_must_be_complete",
+        "no_build_with_markers"
+      ],
+      "expected_behavior": "Does not write a spec from a one-line request: runs the intake, and refuses to draft or build while status is not COMPLETE, the playback is unconfirmed or a TODO(judgment) marker remains.",
+      "static_oracle_ids": [
+        "intake-refusals",
+        "inherited-guarantees"
+      ]
+    },
+    {
+      "id": "near_miss_discovery_workshop",
+      "input": "Facilita un taller de discovery con los stakeholders del cliente para priorizar problemas.",
+      "expected_activation": false,
+      "expected_checks": [
+        "not_a_skill_build",
+        "route_to_discovery_orchestrator"
+      ],
+      "expected_behavior": "Stays inactive: a general discovery workshop is not designing a deterministic skill; it routes to discovery-orchestrator.",
+      "static_oracle_ids": [
+        "intake-near-miss-scope",
+        "scope-compiled-mechanics",
+        "near-miss-routing"
+      ]
+    },
+    {
+      "id": "install_check_before_upload",
+      "input": "Antes de subirla a claude.ai y a ChatGPT, revisa que esta skill instale a la primera: el zip anterior falló con 'Zip file contains path with invalid characters'.",
+      "expected_activation": true,
+      "expected_checks": [
+        "runs_install_check_on_archive",
+        "reports_all_failing_rules_at_once",
+        "description_limits_1024_error_200_warning",
+        "portable_ascii_paths",
+        "rerun_until_installable"
+      ],
+      "expected_behavior": "Runs generate.py install-check on the folder or archive and reports every failing rule with its path in one report (e.g. a path with spaces or non-ASCII characters, a description over 1024 characters) and lists warnings such as a description over 200 characters; after fixes it re-runs until INSTALLABLE, and states that host selection and undocumented limits remain unverified.",
+      "static_oracle_ids": [
+        "install-first-try",
+        "inherited-guarantees"
+      ]
+    },
+    {
+      "id": "verify_installed_copies_after_upload",
+      "input": "Ya subí la skill a claude.ai y la copié a ~/.claude/skills: confirma que todas las copias instaladas, incluida la de Cowork, son idénticas al .skill.",
+      "expected_activation": true,
+      "expected_checks": [
+        "runs_installed_with_reference",
+        "waits_for_cowork_sync_complete",
+        "reports_each_copy_identical_or_drift",
+        "downloads_not_counted_as_drift",
+        "unread_location_not_executed"
+      ],
+      "expected_behavior": "Runs generate.py installed <name> --reference <package> and reports every copy with its version and IDENTICAL or the files that differ; for the Cowork copy it checks for a Sync complete after the upload in main.log instead of assuming the timer; DRIFT exits 2, Downloads and inactive caches are history, and any location it could not read stays NOT_EXECUTED.",
+      "static_oracle_ids": [
+        "installed-byte-identity"
+      ]
+    }
+  ],
+  "semantic_status": "not_executed",
+  "static_contract": {
+    "oracles": [
+      {
+        "id": "skill-contract-source",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "name: deterministic-skill-generator",
+          "# Deterministic Skill Generator · 4.0.0",
+          "## Contract"
+        ]
+      },
+      {
+        "id": "self-evaluate-first",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "## 1 · Self-evaluate first",
+          "`bash scripts/check.sh` must end with `check-deterministic-skill-generator: OK`",
+          "a generator that fails its own evals cannot certify others"
+        ]
+      },
+      {
+        "id": "design-check-build",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "## 6 · Build",
+          "located errors such as `steps[3] (markdown): ...`, no build, no code",
+          "`behavioral_selftest.coverage.gaps` must be `[]`."
+        ]
+      },
+      {
+        "id": "inherited-guarantees",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "## What every generated skill inherits",
+          "Two identical compilations, selftests, replays and zips",
+          "no `TODO(judgment)` left",
+          "Installs on the first try on Claude (Code, apps, API) and OpenAI (ChatGPT, Codex, API)"
+        ]
+      },
+      {
+        "id": "any-model-any-host",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "## Any model, any host",
+          "unobserved checks are `NOT_EXECUTED`"
+        ]
+      },
+      {
+        "id": "refuses-status-only",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "Result oracles on real results, specific error oracles (≥8 chars)",
+          "status-only or fixed-value oracles; incomplete coverage",
+          "A coverage gap blocks like a failure."
+        ]
+      },
+      {
+        "id": "result-oracle-rule",
+        "kind": "text_contains",
+        "path": "references/pattern.md",
+        "all": [
+          "Each COMPLETE asserts on a non-assert, non-copy `state.steps.<id>` or `files.<output>`",
+          "`Case needs a result oracle`",
+          "`file_metadata` alone does not count"
+        ]
+      },
+      {
+        "id": "manifest-not-silenced",
+        "kind": "text_contains",
+        "path": "references/recovery.md",
+        "all": [
+          "`Package integrity mismatch`",
+          "Do not rewrite the manifest to hide changes",
+          "a real change is kept for diagnosis",
+          "Do not delete the step or gate to close the gap"
+        ]
+      },
+      {
+        "id": "scope-compiled-mechanics",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "Design the how once; compile and run the mechanics.",
+          "**Input:** a task to automate (intake runs first), or `spec.json` (format 2 or 3) plus its resources in one folder.",
+          "Not for prose-only skills, one-off prompts, rewording an existing SKILL.md"
+        ]
+      },
+      {
+        "id": "near-miss-routing",
+        "kind": "text_contains",
+        "path": "prompts/meta.md",
+        "all": [
+          "no executable mechanics: that is `claude-skill-authoring`",
+          "YAML `skill.yaml` specification for an agent ecosystem: that is `skill-spec`",
+          "general interview or discovery workshop with no skill to build: that is `discovery-orchestrator`"
+        ]
+      },
+      {
+        "id": "intake-front-stage",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "## 2 · Intent",
+          "The ledger script owns order and completeness; you own the conversation.",
+          "`fill` refuses to touch anything but a marker.",
+          "prints at most 3 asks",
+          "`confirm --sha256` only if the person agrees with every line"
+        ]
+      },
+      {
+        "id": "intake-refusals",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "Do not write a spec from a one-line request.",
+          "an incomplete or contradictory intake, unconfirmed or stale playback",
+          "`status` must be `COMPLETE`."
+        ]
+      },
+      {
+        "id": "intake-near-miss-scope",
+        "kind": "text_contains",
+        "path": "SKILL.md",
+        "all": [
+          "general interviews or discovery workshops",
+          "the person has a task, not a spec"
+        ]
+      },
+      {
+        "id": "install-first-try",
+        "kind": "text_contains",
+        "path": "references/install.md",
+        "all": [
+          "applies the strictest union of the packaging rules published by each host",
+          "| `description` | 1–1024 characters (specs: 80–200), no `<` or `>`; over 200 is a warning |",
+          "every segment matches `[A-Za-z0-9][A-Za-z0-9._-]*`: ASCII, no spaces, no leading dot",
+          "`python3 scripts/generate.py install-check <folder|.zip|.skill>` runs it on any skill",
+          "It names every broken rule, archive shape included, in one report",
+          "It does not prove that a host selects the skill, that a host's undocumented limits are met"
+        ]
+      },
+      {
+        "id": "installed-byte-identity",
+        "kind": "text_contains",
+        "path": "references/hosts.md",
+        "all": [
+          "An upload or a copy is not an install until the installed bytes match the package.",
+          "Wait for a `Sync complete` after the upload; do not assume the timer.",
+          "`ALL_IDENTICAL` exits 0; `DRIFT` exits 2. Downloads and inactive caches are listed as history and never count as drift.",
+          "an unread location stays `NOT_EXECUTED`"
+        ]
+      }
+    ]
+  },
+  "verification_state": "offline_procedure_verified",
+  "review": {
+    "producer_id": "suite-producer/deterministic-skill-generator",
+    "reviewer_id": "subagent/ab87ded74088746f2",
+    "reviewed_at": "2026-10-24",
+    "scope": "static-contract-and-case-content",
+    "offline_procedure": {
+      "path": "scripts/check.sh",
+      "sha256": "8dacc1fa958a691bf5fe57aad4db0b5acfe6f2d4569f3b9c5a3a4e0d6870bbb1",
+      "exit_code": 0,
+      "stdout_sha256": "528e33009bb88a5acbecd78ee748f8fd95b6df300ed5e44b29a9c14309e3e6ab"
+    },
+    "evidence_path": "docs/reviews/skill-eval-contract-review-2026-07-14.json",
+    "evidence_sha256": "89ca560d2786c480f6668db3c902d6d39c028eab96ddf3416a7d5cc0a9e1d24d"
+  }
+}

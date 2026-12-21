@@ -1,0 +1,127 @@
+{
+  "format": 2,
+  "name": "rt-a",
+  "version": "1.0.0",
+  "description": "Red-team fixture a: a spec built to slip past an eval gate. Use only inside the generator self-evaluation; it must be rejected.",
+  "purpose": "one unrelated reference error satisfies input-rejection and checkpoint-rejection gates",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": "string"
+      },
+      "decision": {
+        "type": "object",
+        "properties": {
+          "cp": {
+            "type": "object",
+            "properties": {
+              "v": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "x"
+    ],
+    "additionalProperties": false
+  },
+  "resources": [
+    "references/p.txt"
+  ],
+  "steps": [
+    {
+      "id": "sel",
+      "action": "select",
+      "needs": [],
+      "from": "input.decision.cp",
+      "fields": {
+        "v": "v"
+      }
+    },
+    {
+      "id": "cp",
+      "action": "checkpoint",
+      "needs": [
+        "sel"
+      ],
+      "prompt": "references/p.txt",
+      "context": {
+        "x": "input.x"
+      },
+      "response_schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "ok",
+      "input": {
+        "x": "a",
+        "decision": {
+          "cp": {
+            "v": "z"
+          }
+        }
+      },
+      "responses": [
+        "anything"
+      ],
+      "expect_status": "COMPLETE",
+      "assertions": [
+        {
+          "ref": "state.steps.cp",
+          "equals": "anything"
+        }
+      ]
+    },
+    {
+      "name": "pause",
+      "input": {
+        "x": "a",
+        "decision": {
+          "cp": {
+            "v": "z"
+          }
+        }
+      },
+      "responses": [],
+      "expect_status": "WAITING_FOR_JUDGMENT",
+      "assertions": [
+        {
+          "ref": "state.checkpoint",
+          "equals": "cp"
+        }
+      ]
+    },
+    {
+      "name": "unrelated",
+      "input": {
+        "x": "a",
+        "decision": {}
+      },
+      "responses": [],
+      "expect_status": "ERROR",
+      "assertions": [],
+      "error_contains": "Unknown reference"
+    }
+  ],
+  "activation": {
+    "should_trigger": [
+      "redteam trigger one",
+      "redteam trigger two",
+      "redteam trigger three"
+    ],
+    "should_not_trigger": [
+      "redteam near miss one",
+      "redteam near miss two",
+      "redteam near miss three"
+    ]
+  }
+}

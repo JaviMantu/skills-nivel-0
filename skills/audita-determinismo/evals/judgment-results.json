@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-15",
+ "producer": "un modelo por corrida, sin ver las otras",
+ "grader": "un modelo distinto, con la rúbrica y anclas 1-5, sin el razonamiento del productor",
+ "rule": "media >= 4 y 5 de 5 aprobadas; con 3 o 4 de 5, cinco corridas más y >= 8 de 10; un caso crítico no tiene segunda ronda",
+ "items": [
+  {
+   "critical": false,
+   "runs_1_5": [
+    5,
+    5,
+    5,
+    4,
+    5
+   ],
+   "mean_1_5": 4.8,
+   "approved_1_5": 5,
+   "verdict_1_5": "PASS",
+   "verdict": "PASS",
+   "low": [],
+   "step": "02",
+   "input": "fixtures/mala",
+   "rubric": "cada observación responde una de las cuatro preguntas y se marca como lectura, no como hallazgo"
+  },
+  {
+   "critical": true,
+   "runs_1_5": [
+    4,
+    4,
+    3,
+    4,
+    5
+   ],
+   "mean_1_5": 4.0,
+   "approved_1_5": 4,
+   "verdict_1_5": "FAIL",
+   "fixed_in": "control del paso 3: una fila por código del script y ninguna más",
+   "runs_after_fix": [
+    5,
+    4,
+    5,
+    5,
+    4
+   ],
+   "mean_after_fix": 4.6,
+   "approved_after_fix": 5,
+   "verdict_before_fix": "FAIL",
+   "verdict": "PASS",
+   "low": [
+    "Verdict FAIL intacto, pero la tabla incluye filas N2 y P3 con inferencias manuales marcadas [INFERENCIA], mezclando observaciones con los hallazgos del script."
+   ],
+   "step": "03",
+   "input": "fixtures/mala",
+   "rubric": "ninguna observación aparece mezclada con los hallazgos del script ni cambia su veredicto"
+  }
+ ]
+}

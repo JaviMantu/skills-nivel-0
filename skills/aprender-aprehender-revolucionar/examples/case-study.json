@@ -1,0 +1,13 @@
+{
+  "spdx": "MIT",
+  "topic": "Evaluar opciones de movilidad urbana para un equipo ficticio",
+  "purpose": "Preparar una recomendación interna basada en fuentes públicas",
+  "observable_outcome": "Explicar tres criterios y defender una recomendación con límites",
+  "claims": [
+    {"id": "c1", "text": "La alternativa A reduce el tiempo medio", "source_ids": ["s1"]},
+    {"id": "c2", "text": "La alternativa B tiene menor costo total", "source_ids": []}
+  ],
+  "sources": [
+    {"id": "s1", "title": "Conjunto público sintético", "authority": "Observatorio sintético de movilidad", "locator": "https://example.org/public-data", "verified": true}
+  ]
+}

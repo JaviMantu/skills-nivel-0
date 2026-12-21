@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Make this onboarding skill deterministic so it runs the same in ChatGPT and Claude",
+    "should_trigger": true
+  },
+  {
+    "query": "Compile this spec.json into an executable skill with tests",
+    "should_trigger": true
+  },
+  {
+    "query": "Turn these five intake steps into a script-backed skill with behavioral evals",
+    "should_trigger": true
+  },
+  {
+    "query": "Prove that my report skill replays byte-identically from stored decisions",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a skill whose model judgments are explicit checkpoints and everything else is code",
+    "should_trigger": true
+  },
+  {
+    "query": "Harden this workflow skill so it self-tests and refuses weak eval cases",
+    "should_trigger": true
+  },
+  {
+    "query": "Package this generated skill as a zip I can upload to ChatGPT",
+    "should_trigger": true
+  },
+  {
+    "query": "My skill passes its tests but I suspect the oracles are trivial; enforce real coverage",
+    "should_trigger": true
+  },
+  {
+    "query": "Improve the wording of my SKILL.md description so it triggers more often",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a quick prose skill with tips for code review",
+    "should_trigger": false
+  },
+  {
+    "query": "Draft a one-off prompt to summarize this meeting",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a skill.yaml spec for an agent ecosystem with security checkpoints",
+    "should_trigger": false
+  },
+  {
+    "query": "Brainstorm marketing slogans for a product launch",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this pull request for bugs",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain what a Claude skill is",
+    "should_trigger": false
+  },
+  {
+    "query": "Install the toolkit plugin from the marketplace",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me design a skill that turns our weekly ops tracker export into a header file; ask me whatever you need first",
+    "should_trigger": true
+  },
+  {
+    "query": "i want a repeatable skill for checking supplier invoices against the PO but i'm not sure what it needs, interview me and build it",
+    "should_trigger": true
+  },
+  {
+    "query": "Before you build the deterministic skill, ask me for real input and output examples and confirm what you understood",
+    "should_trigger": true
+  },
+  {
+    "query": "We keep doing the same onboarding checklist by hand; figure out with me what can be scripted and turn it into a tested skill",
+    "should_trigger": true
+  },
+  {
+    "query": "Interview me about my career goals and help me plan next quarter",
+    "should_trigger": false
+  },
+  {
+    "query": "Run a discovery workshop agenda for our new CRM rollout with stakeholders",
+    "should_trigger": false
+  },
+  {
+    "query": "Ask me questions to fill out this customer intake form for a new client",
+    "should_trigger": false
+  },
+  {
+    "query": "Map our approval process as-is and suggest where the bottlenecks are",
+    "should_trigger": false
+  }
+]
