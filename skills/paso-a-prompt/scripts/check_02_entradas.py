@@ -4,8 +4,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_paso import check as check_step
-from checks_common import Usage, items, main, read
+from check_paso import TO_READ, check as check_step
+from checks_common import NotRun, Usage, items, main, read
 
 FRAME = 'Quién: modelo\nEntradas esperadas:\n{lines}\nS · Situación: {uses}\n'
 
@@ -18,7 +18,10 @@ def check(argv):
         return ['no expected inputs: one line per input, with its origin and what to do if it is missing']
     uses = ' '.join(line.split(':', 1)[0][2:] for line in lines)
     findings = check_step(FRAME.format(lines='\n'.join(lines), uses=uses))
-    return [f for f in findings if f.startswith('input')]
+    findings = [f for f in findings if f.startswith('input')]
+    if not findings:
+        raise NotRun(TO_READ)
+    return findings
 
 
 if __name__ == '__main__':

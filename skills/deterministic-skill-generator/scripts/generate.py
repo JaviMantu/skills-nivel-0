@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Compile a reviewed workflow specification into a self-contained executable skill."""
 import sys
 sys.dont_write_bytecode = True
 from pathlib import Path
-# Works under `python3 -I`, which drops the script folder from sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import copy
@@ -14,6 +12,7 @@ import shutil
 import subprocess
 import tempfile
 
+from child_steps import described, step_sections
 from runtime import (INSTALL_LIMITS, VERSION, assertion, atomic_write, check_names, digest, encoded, execute,
                      frontmatter_fields, getref, install_check, loads, local_file, manifest, require, run_receipt,
                      safe_name, selftest, step_owner, tree, validate_spec, verify, zip_tree)
@@ -28,11 +27,10 @@ VACUOUS_EXIT = 4
 
 
 class VacuousAssert(ValueError):
-    """An assert that still passes once the value it reads is hollowed out checks nothing."""
+    pass
 
 
 def short_description(text):
-    """Per-skill selection metadata within Codex's 25-64 characters: first sentence, cut at a word."""
     low, high = INSTALL_LIMITS["short_description_chars"]
     first = text.split(". ")[0].strip().rstrip(".")
     if len(first) < low:
@@ -48,18 +46,12 @@ def child_sections(spec):
     inputs = ["- `%s` (%s, %s)" % (name, sub["type"], "required" if name in required else "optional")
               for name, sub in schema.get("properties", {}).items()] or ["- none"]
     outputs = ["- `%s` from step `%s`" % (s["output"], s["id"]) for s in spec["steps"] if "output" in s] or ["- none"]
-    checkpoints = ["- `%s`: answers per `response_schema` (fields: %s)" %
-                   (s["id"], ", ".join(sorted(s["response_schema"].get("properties", {}))) or s["response_schema"]["type"])
-                   for s in spec["steps"] if s["action"] == "checkpoint"]
-    checkpoints += ["- `%s`: a person approves the sha256 of `%s`" % (s["id"], s["approve"])
-                    for s in spec["steps"] if s["action"] == "approval"]
     names = check_names(spec)
     steps = ["%d. `%s` · Who: %s (%s), after %s. Done when `python3 %s --result <run>` exits 0%s." %
              (n, s["id"], step_owner(s), s["action"], ", ".join(s["needs"]) or "the input", names[s["id"]],
-              " and a judge scores it per `evals/judgment.json`" if s["action"] == "checkpoint" else "")
+              " and a judge scores it per `evals/judgment.json`" if "rubric" in s else "")
              for n, s in enumerate(spec["steps"], 1)]
-    return {"INPUTS": "\n".join(inputs), "OUTPUTS": "\n".join(outputs),
-            "CHECKPOINTS": "\n".join(checkpoints) or "- none: fully mechanical", "STEPS": "\n".join(steps)}
+    return {"INPUTS": "\n".join(inputs), "OUTPUTS": "\n".join(outputs), "STEPS": "\n".join(steps)}
 
 
 def judgment_evals(spec):
@@ -72,7 +64,6 @@ def judgment_evals(spec):
 
 
 def compile_skill(spec_file, destination, allow_code=False):
-    # The generator's own release is verified just like its generated children.
     verify(ROOT)
     spec_file = Path(spec_file).absolute()
     require(not spec_file.is_symlink(), "Symlink specification")
@@ -85,14 +76,15 @@ def compile_skill(spec_file, destination, allow_code=False):
              "scripts/runtime.py": local_file(ROOT, "scripts/runtime.py").read_bytes()}
     for resource in spec["resources"]:
         files[resource] = local_file(source, resource).read_bytes()
-    for source_name, target_name in (("run.py", "scripts/run.py"), ("run.sh", "scripts/run.sh"),
+    for source_name, target_name in (("run.py", "scripts/run.py"), ("selftest.py", "scripts/selftest.py"), ("run.sh", "scripts/run.sh"),
                                       ("run.mjs", "scripts/run.mjs"), ("protocol.ts", "agents/protocol.ts")):
         files[target_name] = local_file(ROOT, "assets/child/" + source_name).read_bytes()
     templates = {"SKILL.md.tpl": "SKILL.md", "contract.md.tpl": "references/workflow-contract.md",
                  "operator.md.tpl": "agents/operator.md", "openai.yaml.tpl": "agents/openai.yaml"}
-    values = {"NAME": spec["name"], "DESCRIPTION_JSON": encoded(spec["description"]).decode().strip(),
+    values = {"NAME": spec["name"], "DESCRIPTION_JSON": encoded(described(spec)).decode().strip(),
               "SHORT_JSON": encoded(short_description(spec["description"])).decode().strip(),
-              "PURPOSE": spec["purpose"], "VERSION": spec["version"], **child_sections(spec)}
+              "PURPOSE": spec["purpose"], "VERSION": spec["version"], **child_sections(spec),
+              "STEP_SECTIONS": step_sections(spec, source)}
     for source_name, target in templates.items():
         require(target not in files, "Resource collides with compiler target: " + target)
         text = local_file(ROOT, "assets/child/" + source_name).read_text(encoding="utf-8")
@@ -106,7 +98,6 @@ def compile_skill(spec_file, destination, allow_code=False):
         files[target] = wrapper.replace("@@STEP@@", sid).encode("utf-8")
     if spec["format"] == 3 and any(s["action"] == "checkpoint" for s in spec["steps"]):
         files["evals/judgment.json"] = encoded(judgment_evals(spec))
-    # A runnable invocation and the activation evals travel with every child.
     files["examples/input.json"] = encoded(next(c["input"] for c in spec["cases"] if c["expect_status"] == "COMPLETE"))
     files["evals/cases.json"] = encoded(spec["cases"])
     files["evals/trigger-evals.json"] = encoded(
@@ -124,7 +115,6 @@ def package_sha256(package):
 
 
 def hollow(value):
-    """Same type, opposite emptiness: the mutant a real check on this value must reject."""
     if isinstance(value, bool):
         return not value
     if isinstance(value, (int, float)):
@@ -136,7 +126,6 @@ def hollow(value):
 
 
 def example_run(package, spec, allow_code=None):
-    """The output example: the first COMPLETE case run with its fixture answers; None if it does not complete."""
     case = next(c for c in spec["cases"] if c["expect_status"] == "COMPLETE")
     decisions, responses = {}, list(case["responses"])
     try:
@@ -152,13 +141,11 @@ def example_run(package, spec, allow_code=None):
 
 
 def red_proof(package, spec, allow_code=None):
-    """Each assert must fail on a copy of the output example whose value it reads is hollowed."""
     asserts = [s for s in spec["steps"] if s["action"] == "assert"]
     if not asserts:
         return []
     state, _, case = example_run(package, spec, allow_code)
     if state is None:
-        # The behavioral selftest runs this same case next and names the failure.
         return [{"step": s["id"], "result": "NOT_EXECUTED"} for s in asserts]
     proof = []
     for step in asserts:
@@ -193,10 +180,8 @@ def read_test_plan(plan_file, spec_file):
 
 
 def build_skill(spec_file, destination, allow_code=False, test_plan=None):
-    """Orchestrate the mechanical promotion gates before writing the final package."""
     plan = read_test_plan(test_plan, spec_file)
     name = loads(Path(spec_file).read_bytes()).get("name")
-    # Hosts load a skill by folder; a folder that differs from `name` breaks selection.
     require(Path(destination).name == name, "Destination folder must equal spec name: %s" % name)
     with tempfile.TemporaryDirectory(prefix="dsg-build-") as temporary:
         working = Path(temporary).resolve()
@@ -205,12 +190,10 @@ def build_skill(spec_file, destination, allow_code=False, test_plan=None):
         compile_skill(spec_file, second, allow_code)
         files = tree(first)
         require(files == tree(second), "Non-deterministic compilation")
-        # Before the selftest: a vacuous assert is named for what it is, not as a coverage gap.
         asserts_proof = red_proof(first, loads(files["workflow.json"]), package_sha256(first) if allow_code else None)
         outcomes = []
         environment = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
         def test_copy(package):
-            # Run exactly as an operator would: isolated interpreter, foreign cwd, hash-bound opt-in.
             command = [sys.executable, "-I", str(package / "scripts/run.py"), "selftest"]
             if allow_code:
                 command += ["--allow-code", package_sha256(package)]
@@ -238,7 +221,6 @@ def build_skill(spec_file, destination, allow_code=False, test_plan=None):
         final_a, final_b = working / "final-a" / name, working / "final-b" / name
         atomic_write(final_a, files)
         atomic_write(final_b, files)
-        # The proof changes package bindings: test two copies of the actual final bytes too.
         require(encoded(test_copy(final_a)) == encoded(test_copy(final_b)),
                 "Non-deterministic final package outputs")
         require(zip_tree(final_a, working / "a.zip", name)["sha256"] ==
@@ -261,7 +243,6 @@ def output_type(step):
 
 
 def propose_verifier(package, out):
-    """A built skill names what its verifier must check, and an intake for `verify-<name>` starts from it."""
     from intake import bank, save, write_file
     package = Path(package).absolute()
     meta = verify(package)
@@ -294,12 +275,10 @@ def propose_verifier(package, out):
     ledger = out / ("intake-" + name)
     require(not (ledger / "ledger.json").exists(), "Ledger exists; resume it or choose a new folder")
     data = encoded(proposal)
-    # Both destinations are checked before either is written: a refusal leaves nothing behind.
     require(not (out / "verifier-proposal.json").exists() or (out / "verifier-proposal.json").read_bytes() == data,
             "Destination conflict: verifier-proposal.json; preserve it and choose a new --out")
     (ledger / "evidence").mkdir(parents=True, exist_ok=True)
     write_file(out / "verifier-proposal.json", data)
-    # Every prefilled answer cites the proposal it came from; the person still confirms them at playback.
     write_file(ledger / "evidence/verifier-proposal.json", data)
     led = loads(local_file(ROOT, "assets/intake/ledger.template.json").read_bytes())
     led["bank_sha256"] = bank()[1]
@@ -320,7 +299,6 @@ def propose_verifier(package, out):
                             "note": "verifier-proposal.json written by propose-verifier"}] for k in answers}
     state, files, _ = (None, None, None) if code else example_run(package, spec)
     if state is not None:
-        # A real receipt of the example run: the verifier's input shape, from bytes, not from memory.
         receipt = run_receipt(spec, state["binding"], "COMPLETE", files, state["trace"])
         data = encoded({"receipt": receipt})
         write_file(ledger / "evidence/input_example-1.json", data)
@@ -335,7 +313,6 @@ def propose_verifier(package, out):
 
 
 def check_spec(spec_file):
-    """Static lint for authoring loops: located errors, no build, no code execution."""
     spec_file = Path(spec_file).absolute()
     spec = loads(spec_file.read_bytes())
     ordered = validate_spec(spec, spec_file.parent)
@@ -361,7 +338,6 @@ def mutate(spec, ops):
 
 
 def install_fixture(fixture):
-    """A valid minimal package, then one defect from the fixture: data in, files map out."""
     folder = fixture.get("folder", "demo-install")
     description = fixture.get("description", "Builds a weekly operations report from a JSON export. Use when the weekly report is due.")
     body = "".join("line %d\n" % i for i in range(fixture.get("body_lines", 3)))
@@ -378,7 +354,6 @@ def install_fixture(fixture):
 
 
 def self_evaluate_install():
-    """Packages must install on the first try: a clean one passes, each known host rejection fails here."""
     clean = install_check(*install_fixture({}))
     require(not clean["warnings"], "Clean install fixture raised warnings: " + json.dumps(clean["warnings"]))
     own = install_check(tree(ROOT), "deterministic-skill-generator")
@@ -392,7 +367,6 @@ def self_evaluate_install():
         require(error is not None and fixture["error_contains"] in error,
                 "Known-bad install was not rejected as expected: %s -> %s" % (fixture["name"], error))
         negatives.append({"fixture": "install:" + fixture["name"], "status": "REJECTED_AS_EXPECTED"})
-    # Every YAML form real skills use for description must read as YAML reads it, then install.
     forms = []
     for fixture in loads(local_file(ROOT, "tests/frontmatter-fixtures.json").read_bytes()):
         files, folder = install_fixture({})
@@ -403,7 +377,6 @@ def self_evaluate_install():
                 "Frontmatter form misread: %s -> %s" % (fixture["name"], json.dumps(read)))
         install_check(files, folder)
         forms.append(fixture["name"])
-    # Warnings name what a host may rewrite or refuse without blocking the package.
     warned = []
     for name, fixture, expected in (
             ("description-over-200", {"description": "Builds a weekly report. " * 10}, "description over 200"),
@@ -421,9 +394,7 @@ def self_evaluate_install():
 
 
 def read_copy(path):
-    """Files of a skill folder or of the one root folder of a .zip/.skill archive."""
     import zipfile
-    # Read-only: a skill installed as a link to its source is read at its target; links inside still fail.
     path = Path(path).resolve()
     if path.is_dir():
         return tree(path)
@@ -435,7 +406,6 @@ def read_copy(path):
 
 
 def copy_version(files):
-    """Declared version: frontmatter `version`, else the `· X.Y.Z` title hosts keep, else the engine seal."""
     text = files.get("SKILL.md", b"").decode("utf-8", errors="replace")
     try:
         version = frontmatter_fields(text).get("version", "").strip("'\"")
@@ -461,7 +431,6 @@ def compare(files, reference):
 
 
 def cowork_sync(home):
-    """Last Cowork skills sync from the desktop log; unobserved stays NOT_OBSERVED."""
     log = home / "Library/Logs/Claude/main.log"
     if not log.is_file():
         return {"status": "NOT_OBSERVED", "log": str(log)}
@@ -477,7 +446,6 @@ def cowork_sync(home):
 
 
 def installed(name, reference=None, home=None, also=()):
-    """Every copy of a skill on this machine, its version, and whether it matches a reference byte for byte."""
     import zipfile
     safe_name(name)
     home = Path(home) if home else Path.home()
@@ -496,7 +464,6 @@ def installed(name, reference=None, home=None, also=()):
         plugin_root = str(path.parents[1].resolve())
         places.append(("plugin-cache" if plugin_root in active else "plugin-cache-inactive", path))
     places += [("cowork", p) for p in sorted(cowork.glob("*/*/skills/" + name))]
-    # `<name>`, `<name>-3.2.0.skill`, `<name>-3.0.1-before-x.zip`; never another skill that starts with this name.
     versioned = re.compile(re.escape(name) + r"(?:[-_]v?\d+\.\d[A-Za-z0-9._+-]*?)?(?:\.zip|\.skill)?")
     places += [("download", p) for p in sorted((home / "Downloads").glob(name + "*"))
                if versioned.fullmatch(p.name) and (p.is_dir() or p.suffix in (".zip", ".skill"))]
@@ -516,7 +483,6 @@ def installed(name, reference=None, home=None, also=()):
         except ERRORS + (zipfile.BadZipFile,) as exc:
             row = {"kind": kind, "path": str(path), "error": str(exc), "match": "NOT_EXECUTED"}
         copies.append(row)
-    # Downloads and inactive caches are history, not installs: they never make the result drift.
     live = [c for c in copies if c["kind"] in ("personal", "plugin-cache", "cowork", "extra")]
     if ref is None:
         status = "INVENTORY"
@@ -532,7 +498,6 @@ def installed(name, reference=None, home=None, also=()):
 
 
 def siblings(first, second, shared=("scripts/", "references/")):
-    """Drift between two skills that share an engine: the shared folders must match byte for byte."""
     a, b = ({n: d for n, d in read_copy(p).items() if n.startswith(tuple(shared))} for p in (first, second))
     drift = compare(a, b)
     return {"status": "IN_SYNC" if drift == "IDENTICAL" else "DRIFT", "shared": list(shared),
@@ -543,7 +508,6 @@ def siblings(first, second, shared=("scripts/", "references/")):
 
 
 def self_evaluate_copies(working):
-    """`installed` and `siblings` on a synthetic home: stale copies, inactive caches and drift are named."""
     home = working / "home"
     name = "demo-install"
     files, _ = install_fixture({})
@@ -588,7 +552,6 @@ def self_evaluate_copies(working):
 
 
 def install_check_path(path):
-    """Check any skill folder or .zip/.skill archive; archive-shape and package rules land in one report."""
     import zipfile
     path = Path(path)
     if path.is_dir():
@@ -606,7 +569,6 @@ def install_check_path(path):
             mode = (info.external_attr >> 16) & 0o777
             if not info.is_dir() and mode and mode & 0o444 != 0o444:
                 errors.append("archive member not world-readable (use 644/755): " + info.filename)
-        # Judge the folder that holds SKILL.md; other roots were already reported above.
         roots = [n.split("/", 1)[0] for n in names if n.count("/") == 1 and n.endswith("/SKILL.md")]
         folder = roots[0] if roots else (tops[0] if tops else "empty-archive")
         files = {n.split("/", 1)[1]: archive.read(n) for n in names if n.startswith(folder + "/")}
@@ -621,7 +583,6 @@ def install_check_path(path):
 
 
 def self_evaluate_verification(package, working):
-    """Each build carries its red-proof, each run its receipt, and each skill proposes its verifier."""
     from intake import assess, load
     red = loads((package / "build-proof.json").read_bytes())["assert_red_proof"]
     spec = loads((package / "workflow.json").read_bytes())
@@ -649,7 +610,6 @@ def self_evaluate_verification(package, working):
     d, led, items = load(Path(proposed["intake"]))
     gaps = assess(d, led, items)["blocking_before_playback"]
     proposal = loads(Path(proposed["proposal"]).read_bytes())
-    # What the build knows is prefilled and sourced; the three minds, oracles and authority stay the person's.
     require(proposed["verifier"] == "verify-" + spec["name"] and "input_example" in proposed["prefilled"]
             and not [g for g in gaps if g.startswith(("evidence", "Evidence", "contradiction"))]
             and "missing answer: user_mind" in gaps and "missing answer: authority" in gaps
@@ -794,9 +754,34 @@ def self_evaluate_pilot(example, working):
     return {"status": "PASS", "clean_run": results, "caught": caught, "usage": "check_02 without a ledger"}
 
 
+def start_tests():
+    environment = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "CLAUDE_CONFIG_DIR")}
+    return {path.name: subprocess.Popen([sys.executable, "-B", "-s", str(path)], env=environment, stdin=subprocess.DEVNULL,
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            for path in sorted((ROOT / "tests").glob("test_*.py"))}
+
+
+def finish_tests(running):
+    done = {}
+    for name, process in running.items():
+        said = process.communicate(timeout=600)[1].decode("utf-8", errors="replace")
+        require(process.returncode == 0, "%s fails: %s" % (name, said[-1500:]))
+        done[name] = said.strip().splitlines()[-1]
+    return done
+
+
 def self_evaluate():
-    """The generator's own eval: examples build twice identically; every known-bad spec fails."""
     verify(ROOT)
+    tests = start_tests()
+    try:
+        return {**self_evaluate_engine(), "tests": finish_tests(tests)}
+    finally:
+        for process in tests.values():
+            process.kill()
+            process.wait()
+
+
+def self_evaluate_engine():
     positives, negatives, built = [], [], {}
     with tempfile.TemporaryDirectory(prefix="dsg-selfeval-") as temporary:
         working = Path(temporary).resolve()
@@ -808,7 +793,6 @@ def self_evaluate():
             build_skill(example / "spec.json", b, code)
             require(tree(a) == tree(b), "Non-deterministic build across destinations: " + example.name)
             if code:
-                # A habitual or stale opt-in must not run code: only this package's hash does.
                 try:
                     selftest(a, "0" * 64)
                     error = None
@@ -842,7 +826,6 @@ def self_evaluate():
             require(error is not None and fixture["error_contains"] in error,
                     "Known-bad spec was not rejected as expected: %s -> %s" % (fixture["name"], error))
             negatives.append({"fixture": fixture["name"], "status": "REJECTED_AS_EXPECTED"})
-        # The intake front stage is held to the same bar: a full run that builds, one known-bad per gate.
         from intake import self_evaluate_intake
         intake, intake_negatives = self_evaluate_intake(working)
         negatives += intake_negatives
@@ -858,7 +841,7 @@ def self_evaluate():
 
 
 def cli():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compile a reviewed workflow specification into a self-contained executable skill.")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("verify")
     sub.add_parser("selftest")
@@ -904,8 +887,6 @@ def cli():
         else:
             result = compile_skill(args.spec, args.out, args.allow_code)
         sys.stdout.buffer.write(encoded(result))
-        # 2 = a copy or a sibling differs; 3 = nothing installed or a copy unread: neither is a verified install;
-        # 4 = a vacuous assert (below).
         return {"DRIFT": 2, "NOT_INSTALLED": 3, "INCOMPLETE": 3}.get(result.get("status"), 0)
     except VacuousAssert as exc:
         sys.stdout.buffer.write(encoded({"status": "ERROR", "code": "vacuous-assert", "error": str(exc)}))

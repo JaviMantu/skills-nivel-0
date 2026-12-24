@@ -11,7 +11,7 @@
    "step": "03",
    "case": "fixtures/mala",
    "critico": true,
-   "rubric": "ninguna observación aparece mezclada con los hallazgos del script ni cambia su veredicto"
+   "rubric": "cada observación sobre un paso va en la tabla con su número y marcada como lectura, sin código, y ninguna cambia el veredicto del script"
   }
  ]
 }

@@ -1,0 +1,249 @@
+{
+ "steps": {
+  "en": "## 9 · Extract risks\n\nWho: model. Expected inputs: {{week}} from step 1 (missing: back to step 1); {{threshold}} from the person (if empty: default: high).\nS: `sources.json` has the reports of {{week}}. P: list the risks at {{threshold}}; ranking belongs to step 3.\nE: `risks.json` has one row per risk, with its quote. C: step 3 reads only that file.\n",
+  "es": "## 9 · Extraer riesgos\n\nWho: modelo. Expected inputs: {{semana}} del paso 1 (si falta: vuelve al paso 1); {{umbral}} de la persona (vacío: por defecto: alto).\nS: `fuentes.json` tiene los informes de {{semana}}. P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3.\nE: `riesgos.json` tiene una fila por riesgo, con su cita. C: el paso 3 lee solo ese archivo.\n",
+  "pt": "## 9 · Extrair riscos\n\nWho: modelo. Expected inputs: {{semana}} do passo 1 (se faltar: volte ao passo 1); {{limite}} da pessoa (vazio: por padrão: alto).\nS: `fontes.json` tem os relatórios de {{semana}}. P: listar os riscos de nível {{limite}}; ordenar é do passo 3.\nE: `riscos.json` tem uma linha por risco, com sua citação. C: o passo 3 lê só esse arquivo.\n"
+ },
+ "mutants": [
+  {
+   "id": "compact en: undeclared input",
+   "idioma": "en",
+   "code": "P3",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3.",
+   "new": "P: list the risks at {{threshold}}; ranking belongs to step 3 {{otro}}.",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty end",
+   "idioma": "en",
+   "code": "P3",
+   "old": "`risks.json` has one row per risk, with its quote.",
+   "new": "it is good.",
+   "critico": true
+  },
+  {
+   "id": "compact en: hollow end",
+   "idioma": "en",
+   "code": "P3",
+   "old": "`risks.json` has one row per risk, with its quote.",
+   "new": "every part is right.",
+   "critico": true
+  },
+  {
+   "id": "compact en: no P",
+   "idioma": "en",
+   "code": "P2",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3.\n",
+   "new": "\n",
+   "critico": false
+  },
+  {
+   "id": "compact en: bad who",
+   "idioma": "en",
+   "code": "P3",
+   "old": "Who: model.",
+   "new": "Who: the team.",
+   "critico": false
+  },
+  {
+   "id": "compact es: undeclared input",
+   "idioma": "es",
+   "code": "P3",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3.",
+   "new": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3 {{otro}}.",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty end",
+   "idioma": "es",
+   "code": "P3",
+   "old": "`riesgos.json` tiene una fila por riesgo, con su cita.",
+   "new": "que quede bien.",
+   "critico": true
+  },
+  {
+   "id": "compact es: hollow end",
+   "idioma": "es",
+   "code": "P3",
+   "old": "`riesgos.json` tiene una fila por riesgo, con su cita.",
+   "new": "cada parte queda bien.",
+   "critico": true
+  },
+  {
+   "id": "compact es: no P",
+   "idioma": "es",
+   "code": "P2",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3.\n",
+   "new": "\n",
+   "critico": false
+  },
+  {
+   "id": "compact es: bad who",
+   "idioma": "es",
+   "code": "P3",
+   "old": "Who: modelo.",
+   "new": "Who: el equipo.",
+   "critico": false
+  },
+  {
+   "id": "compact pt: undeclared input",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3.",
+   "new": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3 {{otro}}.",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty end",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "`riscos.json` tem uma linha por risco, com sua citação.",
+   "new": "que fique bom.",
+   "critico": true
+  },
+  {
+   "id": "compact pt: hollow end",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "`riscos.json` tem uma linha por risco, com sua citação.",
+   "new": "cada parte fica certa e boa.",
+   "critico": true
+  },
+  {
+   "id": "compact pt: no P",
+   "idioma": "pt",
+   "code": "P2",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3.\n",
+   "new": "\n",
+   "critico": false
+  },
+  {
+   "id": "compact pt: bad who",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "Who: modelo.",
+   "new": "Who: a equipe.",
+   "critico": false
+  },
+  {
+   "id": "compact en: inputs that say nothing",
+   "idioma": "en",
+   "code": "P3",
+   "old": "{{week}} from step 1 (missing: back to step 1); {{threshold}} from the person (if empty: default: high)",
+   "new": "{{week}}; {{threshold}}",
+   "critico": true
+  },
+  {
+   "id": "compact en: inputs without a name",
+   "idioma": "en",
+   "code": "P3",
+   "old": "{{week}} from step 1 (missing: back to step 1); {{threshold}} from the person (if empty: default: high)",
+   "new": "what is needed",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty S",
+   "idioma": "en",
+   "code": "P3",
+   "old": "S: `sources.json` has the reports of {{week}}",
+   "new": "S: there is something",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty P",
+   "idioma": "en",
+   "code": "P3",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3",
+   "new": "P: do it well",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty C",
+   "idioma": "en",
+   "code": "P3",
+   "old": "C: step 3 reads only that file",
+   "new": "C: as usual",
+   "critico": true
+  },
+  {
+   "id": "compact es: inputs that say nothing",
+   "idioma": "es",
+   "code": "P3",
+   "old": "{{semana}} del paso 1 (si falta: vuelve al paso 1); {{umbral}} de la persona (vacío: por defecto: alto)",
+   "new": "{{semana}}; {{umbral}}",
+   "critico": true
+  },
+  {
+   "id": "compact es: inputs without a name",
+   "idioma": "es",
+   "code": "P3",
+   "old": "{{semana}} del paso 1 (si falta: vuelve al paso 1); {{umbral}} de la persona (vacío: por defecto: alto)",
+   "new": "lo que haga falta",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty S",
+   "idioma": "es",
+   "code": "P3",
+   "old": "S: `fuentes.json` tiene los informes de {{semana}}",
+   "new": "S: hay algo",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty P",
+   "idioma": "es",
+   "code": "P3",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3",
+   "new": "P: hacerlo bien",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty C",
+   "idioma": "es",
+   "code": "P3",
+   "old": "C: el paso 3 lee solo ese archivo",
+   "new": "C: lo de siempre",
+   "critico": true
+  },
+  {
+   "id": "compact pt: inputs that say nothing",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "{{semana}} do passo 1 (se faltar: volte ao passo 1); {{limite}} da pessoa (vazio: por padrão: alto)",
+   "new": "{{semana}}; {{limite}}",
+   "critico": true
+  },
+  {
+   "id": "compact pt: inputs without a name",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "{{semana}} do passo 1 (se faltar: volte ao passo 1); {{limite}} da pessoa (vazio: por padrão: alto)",
+   "new": "o que for necessário",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty S",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "S: `fontes.json` tem os relatórios de {{semana}}",
+   "new": "S: há algo",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty P",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3",
+   "new": "P: fazer tudo certo",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty C",
+   "idioma": "pt",
+   "code": "P3",
+   "old": "C: o passo 3 lê só esse arquivo",
+   "new": "C: o de sempre",
+   "critico": true
+  }
+ ]
+}

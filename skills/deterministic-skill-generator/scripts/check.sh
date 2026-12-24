@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# One-command gate for any host: engine integrity, then self-evaluation (examples build twice
-# identically; every known-bad spec must fail). Prints one stable line so its stdout can be hashed.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PY="${DSG_PYTHON:-python3}"

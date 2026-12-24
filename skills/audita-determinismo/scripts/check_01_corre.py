@@ -15,7 +15,7 @@ def check(argv):
     if not argv or len(argv) > 2 or (len(argv) == 2 and argv[1] != '--run'):
         raise Usage('<skill folder> [--run]')
     run = subprocess.run([sys.executable, '-I', str(HERE / 'audit_skill.py'), *argv], capture_output=True, text=True)
-    if run.returncode not in (0, 1):
+    if run.returncode != 1 and '\n- P4 ' not in run.stdout:
         raise NotRun(f'audit_skill.py exited {run.returncode}: {run.stdout.strip()[-200:]}')
     return []
 

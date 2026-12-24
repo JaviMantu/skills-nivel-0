@@ -194,7 +194,7 @@
         "path": "SKILL.md",
         "all": [
           "name: deterministic-skill-generator",
-          "# Deterministic Skill Generator · 4.0.0",
+          "# Deterministic Skill Generator · 4.1.0",
           "## Contract"
         ]
       },

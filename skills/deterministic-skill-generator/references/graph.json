@@ -494,6 +494,51 @@
       "from": "ref-pattern",
       "rel": "explains",
       "to": "ref-format-3"
+    },
+    {
+      "from": "script-next",
+      "rel": "uses",
+      "to": "script-checks-common"
+    },
+    {
+      "from": "script-next",
+      "rel": "uses",
+      "to": "script-mandate"
+    },
+    {
+      "from": "script-next",
+      "rel": "uses",
+      "to": "script-effects"
+    },
+    {
+      "from": "script-next",
+      "rel": "uses",
+      "to": "script-generate"
+    },
+    {
+      "from": "script-generate",
+      "rel": "uses",
+      "to": "script-child-steps"
+    },
+    {
+      "from": "script-check-04",
+      "rel": "uses",
+      "to": "script-mandate"
+    },
+    {
+      "from": "ref-mandate",
+      "rel": "explains",
+      "to": "script-mandate"
+    },
+    {
+      "from": "ref-family",
+      "rel": "explains",
+      "to": "script-family"
+    },
+    {
+      "from": "script-family",
+      "rel": "uses",
+      "to": "script-runtime"
     }
   ],
   "format": 1,
@@ -866,7 +911,7 @@
       "file": "references/local-changes.md",
       "id": "ref-local-changes",
       "kind": "reference",
-      "label": "Local 3.0.1 corrections"
+      "label": "Local corrections since 3.0.0"
     },
     {
       "file": "references/install.md",
@@ -971,6 +1016,48 @@
       "id": "ref-format-3",
       "kind": "reference",
       "label": "Spec format 3: rubrics, approvals, step checks"
+    },
+    {
+      "file": "scripts/next.py",
+      "id": "script-next",
+      "kind": "script",
+      "label": "Driver: first open step, why, and what closes it"
+    },
+    {
+      "file": "scripts/mandate.py",
+      "id": "script-mandate",
+      "kind": "script",
+      "label": "Reads the project's live mandate; never writes it"
+    },
+    {
+      "file": "scripts/effects.py",
+      "id": "script-effects",
+      "kind": "script",
+      "label": "Effects that a mandate never passes"
+    },
+    {
+      "file": "scripts/family.py",
+      "id": "script-family",
+      "kind": "script",
+      "label": "Blocks shared by several skills, from one source"
+    },
+    {
+      "file": "scripts/child_steps.py",
+      "id": "script-child-steps",
+      "kind": "script",
+      "label": "Numbered steps and description of a child"
+    },
+    {
+      "file": "references/mandate.md",
+      "id": "ref-mandate",
+      "kind": "reference",
+      "label": "Live mandate and TO SIGN"
+    },
+    {
+      "file": "references/family.md",
+      "id": "ref-family",
+      "kind": "reference",
+      "label": "Families of skills"
     }
   ]
 }

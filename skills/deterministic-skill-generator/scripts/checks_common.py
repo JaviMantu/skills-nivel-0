@@ -7,13 +7,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from runtime import digest, loads
+import mandate
+from runtime import digest, encoded, loads, manifest, tree
 
 EXIT = {"PASS": 0, "REVIEW": 0, "FAIL": 1, "NOT_RUN": 2, "USAGE": 64}
 
 
 class Usage(ValueError):
-    pass
+
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.extra = extra
 
 
 def stage(work, folder):
@@ -69,6 +73,44 @@ def approval_findings(approval, artifact):
     return findings
 
 
+def consent(package, verified):
+    if not any(s["action"] == "code" for s in read_json(Path(package) / "workflow.json", "build writes it")["steps"]):
+        return []
+    files = tree(package)
+    del files["manifest.json"]
+    proof = loads(files.pop("build-proof.json", b"{}"))
+    if proof.get("compiled_manifest_sha256") != digest(encoded(manifest(files, "compiled-skill"))):
+        return None
+    return ["--allow-code", verified["package_sha256"]]
+
+
+def work_ledger(work):
+    folder = stage(work, "02-intent") / "ledger"
+    if not (folder / "ledger.json").is_file():
+        return None
+    import intake
+    return intake.load(folder)
+
+
+def passed(work, name):
+    path = stage(work, "approvals") / name
+    record = read_json(path, "the approval") if path.is_file() else {}
+    return record if isinstance(record, dict) and record.get("status") == mandate.PASSED else None
+
+
+def to_sign(work):
+    items = []
+    playback, spec = passed(work, mandate.PLAYBACK), passed(work, mandate.SPEC)
+    loaded = work_ledger(work) if playback else None
+    if playback:
+        items.append({"what": "playback", "file": playback.get("artifact"), "sha256": playback.get("sha256")})
+        items += [{"what": "assumption", "id": qid, "value": a["value"]}
+                  for qid, a in sorted(loaded[1]["answers"].items() if loaded else ()) if a["basis"] == "assumption"]
+    if spec:
+        items.append({"what": "spec", "file": spec.get("artifact"), "sha256": spec.get("sha256")})
+    return items
+
+
 def verdict(findings, **extra):
     return {"status": "FAIL" if findings else "PASS", "findings": findings, **extra}
 
@@ -80,9 +122,9 @@ def main(step, check):
                         help="the run's work folder: one subfolder per step (02-intent ... 10-accept) and approvals/")
     args = parser.parse_args()
     try:
-        result = check(args.work)
+        result = check(args.work.resolve())
     except Usage as exc:
-        result = {"status": "USAGE", "error": str(exc)}
+        result = {"status": "USAGE", "error": str(exc), **exc.extra}
     result = {"step": step, **result}
     sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
     return EXIT[result["status"]]

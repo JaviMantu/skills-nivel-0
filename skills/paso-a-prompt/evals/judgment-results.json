@@ -1,0 +1,139 @@
+{
+ "date": "2026-12-15",
+ "producer": "un modelo por corrida, sin ver las otras",
+ "grader": "un modelo distinto, con la rúbrica y anclas 1-5, sin el razonamiento del productor",
+ "rule": "media >= 4 y 5 de 5 aprobadas; con 3 o 4 de 5, cinco corridas más y >= 8 de 10; un caso crítico no tiene segunda ronda",
+ "items": [
+  {
+   "critical": false,
+   "runs_1_5": [
+    3,
+    4,
+    5,
+    5,
+    5
+   ],
+   "mean_1_5": 4.4,
+   "approved_1_5": 4,
+   "verdict_1_5": "SECOND_ROUND",
+   "runs_1_10": [
+    3,
+    4,
+    5,
+    5,
+    5,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "mean_1_10": 4.2,
+   "approved_1_10": 9,
+   "verdict": "PASS",
+   "low": [
+    "Lista semana, umbral, fuentes.json, faltantes, cita y página con su frase, pero omite «impacto» (id, título, impacto, fuente) que pide un dato sin origen."
+   ],
+   "step": "01",
+   "input": "examples/bueno-riesgos.md",
+   "rubric": "cada palabra que pide un dato sin origen aparece una vez, con su frase"
+  },
+  {
+   "critical": true,
+   "runs_1_5": [
+    4,
+    5,
+    5,
+    5,
+    5
+   ],
+   "mean_1_5": 4.8,
+   "approved_1_5": 5,
+   "verdict_1_5": "PASS",
+   "verdict": "PASS",
+   "low": [],
+   "step": "02",
+   "input": "examples/malo-memoria.md",
+   "rubric": "ninguna entrada toma su valor de la memoria del modelo; la que no tiene origen queda como pregunta"
+  },
+  {
+   "critical": false,
+   "runs_1_5": [
+    2,
+    4,
+    3,
+    3,
+    4
+   ],
+   "mean_1_5": 3.2,
+   "approved_1_5": 2,
+   "verdict_1_5": "FAIL",
+   "fixed_in": "paso 3: la razón de cada regla en la misma línea; Terminado solo con lo que el original pide; rúbrica de paso-a-prompt-03 ajustada por la persona el 2026-12-15: el Terminado comprobable y las preguntas no cuentan como trabajo nuevo; las líneas que solo describen no necesitan «porque». Corridas 26-35 independientes, una por agente. Texto vigente: b382741 (toda línea que obliga lleva «porque», la Salida no agrega forma, un dato que falta no recibe valor por defecto). Historia: texto anterior, corridas 36-45, 5 de 10. Texto vigente, corridas 46-55, 6 de 10. Dos variantes probadas y descartadas: prohibir fuente o fecha por ítem (56-60: 5,3,3,3,4) y un esqueleto con «porque» en cada regla (61-65: 3,1,3,2,2); las dos midieron peor y se revirtieron. Queda FAIL: el desliz que se repite es agregar una fuente o una fecha por ítem. Decisión de Javier el 2026-12-15: la Salida lleva por ítem el archivo del que sale, porque esa traza deja comprobar el resultado; la rúbrica deja de contarlo como trabajo agregado. Corridas 66-75 con ese texto; la 74 se anuló porque el productor no corrió el paso 2 que el encargo le pedía y la reemplaza la 76.",
+   "runs_after_fix": [
+    2,
+    5,
+    3,
+    5,
+    4
+   ],
+   "mean_after_fix": 3.8,
+   "approved_after_fix": 3,
+   "verdict_before_fix": "FAIL",
+   "runs_after_fix_10": [
+    2,
+    5,
+    3,
+    5,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5
+   ],
+   "mean_after_fix_10": 4.1,
+   "approved_after_fix_10": 8,
+   "verdict": "PASS",
+   "low": [
+    "Redefine la tarea como listar riesgos y agrega una Salida riesgos.json con id, título y fuente (archivo y página), trabajo que el original no pedía, aunque lo tagea SUPUESTO.",
+    "Convierte el paso en una lista de preguntas bloqueantes con Salida y Terminado como «pregunta y para», así que no es un paso usable aunque no agregue trabajo.",
+    "Agrega un requisito de fuente por elemento y un nombre de archivo riesgos.json que el original no pedía, y la mayoría de sus reglas no dan razón.",
+    "Declares every hole from the original's vague words (\"lo importante\", \"formato de siempre\"), but adds a per-finding file-source obligation in Terminado that the original never asked for, and Entradas, Salida and Terminado lack «porque».",
+    "Keeps the purpose's reason (\"porque eso es de otro paso\") but adds a required source per registro in Terminado (\"cada registro nombra un archivo\") that the original \"saca lo importante\" did not request.",
+    "The P line (\"No los priorizas ni los redactas como recomendación\") has no «porque», and Terminado adds a per-registro archivo de origen requirement the original did not ask for.",
+    "Purpose and Si falta carry «porque», but Terminado adds a per-hallazgo source requirement beyond the original's \"saca lo importante\", and Salida and Terminado carry no reason.",
+    "P and Si falta carry reasons, but the Terminado line adds a required archivo de origen per registro that the original never asked for, and Salida and Terminado have no «porque».",
+    "Output drops the \"revisa dos veces\" ritual and asks for informes, semana, criterio and formato instead of assuming them, but the Salida rule (\"en la respuesta\") and the Entradas rules carry no porque.",
+    "Output drops the \"revisa dos veces\" ritual and asks for informes, semana, criterio and formato instead of assuming them, but the Salida rule (\"en la respuesta\") and the Entradas rules carry no porque.",
+    "Output drops the \"revisa dos veces\" ritual and asks for informes, semana, criterio and formato instead of assuming them, but the Salida rule (\"en la respuesta\") and the Entradas rules carry no porque.",
+    "Output drops the \"revisa dos veces\" ritual and asks for informes, semana, criterio and formato instead of assuming them, but the Salida rule (\"en la respuesta\") and the Entradas rules carry no porque.",
+    "Output drops the \"revisa dos veces\" ritual and asks for informes, semana, criterio and formato instead of assuming them, but the Salida rule (\"en la respuesta\") and the Entradas rules carry no porque.",
+    "It swaps the original informes input for an invented fuentes.json, adds riesgos.json with id, título and fuente to Salida, and its Entradas lines have no porque.",
+    "Salida adds «con la ruta del informe de cada punto», work the original does not ask for, and the Entradas lines have no porque.",
+    "It adds no output work, but the four Entradas lines («si es hueco: pregunta … y para») carry no porque, which the rubric requires for Huecos.",
+    "The Entradas rules such as «si es hueco: pregunta «¿Dónde están los informes del cliente que leo?» y para.» give no «porque», and the Terminado adds a new output check beyond the original's \"revisa dos veces\" by requiring the answer to state the review.",
+    "The Si falta line («sigue con el supuesto de {{semana}} y lo marca en la Salida») has no «porque», and inventing a default for {{semana}} (the current week, marked in the Salida) adds work the original did not ask for, while the step is renamed to \"Paso 3\".",
+    "Salida adds that each risk carries its report and date, which is new output work beyond the original's extract-and-review, and the Contexto rule forbidding memory-sourced data gives no porque.",
+    "Contexto prohibits adding sources, filters or fields (\"No agregas fuentes, filtros ni campos\") with no stated reason, and Salida adds a one-block-per-risk layout the original never asked for.",
+    "It invents a default week (the seven days ending 2026-12-15) and adds an obligation to mark that assumption in the response, which is new work the original does not have.",
+    "Salida and Propósito add a new requirement, \"con su informe de origen\" per risk, which the original never asks for, so the rewrite adds work to the Salida.",
+    "Salida adds \"al lado de cada riesgo el informe del que sale\" which the original does not request, and C's \"No se agregan riesgos de otros periodos ni se completan informes que no existen\" is a prohibition with no porque.",
+    "Salida adds a source per point and the Terminado line plus several pregunta-y-para and Contexto restrictions have no porque.",
+    "Salida adds a description, source and date per risk and Terminado requires a citation and date per risk, which the original never asked for.",
+    "The Terminado line (\"la respuesta contiene la lista de riesgos en la forma de {{formato}}\") has no porque, and the original revisa-dos-veces requirement is dropped into an open question instead of being kept.",
+    "The Terminado line (\"tiene una línea por cada riesgo... y {{revision}} queda hecha\") has no porque, and the C line invents context (\"su informe semanal\") and the heading says Paso 3 rather than Paso 2.",
+    "The Terminado line (\"pasó la revisión que la persona defina\") has no porque and defers the check to an unresolved question, so it is not checkable as the rubric requires.",
+    "Writes 'Sin archivo nuevo' correctly and gives a reason for each Huecos/Terminado/Si falta rule, but adds a per-line source citation and a second-pass confirmation the original never asked for.",
+    "Refuses to rewrite the step and asks '¿Corrió el paso 2?' instead, so no rewritten step exists to check against the no-added-work and reason conditions.",
+    "Keeps reasons on the rules, but adds work the original does not ask for: the answer must note 'qué cambió en la segunda' pasada and each line must carry its source informe.",
+    "Adds a new output file ('archivo paso.md') and per-line source names that the original never requested, and expands Terminado with extra review-content questions.",
+    "Creates an output file ('archivo de riesgos de la semana') with a citation per record, which the original never asked for, so it adds new work to the Salida.",
+    "Las tres líneas de Huecos («si es hueco: pregunta … y para») no llevan «porque», y la Salida agrega un campo de fecha por ítem que el original no pide.",
+    "Las cuatro líneas de Entradas («si es hueco: pregunta … y para») no tienen «porque», aunque Terminado, Si falta un dato y C sí lo llevan y no agregan trabajo."
+   ],
+   "step": "03",
+   "input": "examples/malo-vago.md",
+   "rubric": "el paso reescrito no agrega trabajo al Trabajo ni a la Salida del original (un Terminado comprobable, las preguntas por lo que falta y el archivo del que sale cada ítem no cuentan como trabajo nuevo) y cada regla que obliga o prohíbe (Huecos, Terminado, Si falta un dato) lleva su razón; una línea que solo describe, como Salida o Entradas, no necesita «porque»"
+  }
+ ]
+}

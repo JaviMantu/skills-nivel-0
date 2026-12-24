@@ -8,6 +8,6 @@ S · Situação: o passo 1 deixou fontes.json com os relatórios da semana {{sem
 P · Propósito: listar os riscos com impacto {{limite}}. Você não redige nem ordena: isso é o passo 3.
 E · Expectativas:
 - Saída: riscos.json, uma lista; cada risco com id, título, impacto, fonte (arquivo e página) e a citação textual que o sustenta.
-- Concluído: cada risco de riscos.json tem fonte e citação, e nenhum vem de fora de fontes.json.
+- Concluído: riscos.json tem uma linha por risco, com sua fonte e sua citação, e nenhum vem de fora de fontes.json.
 - Se faltar um dado: não invente; anote em faltantes com a pergunta que resolveria.
 C · Contexto: você lê só fontes.json. O passo 3 usa riscos.json para redigir o relatório do comitê.

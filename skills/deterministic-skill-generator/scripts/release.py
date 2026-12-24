@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Maintainer command: freeze an inspected generator and install only identical/new copies."""
 import sys
 sys.dont_write_bytecode = True
 from pathlib import Path
-# Works under `python3 -I`, which drops the script folder from sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import os
@@ -11,14 +9,13 @@ from runtime import ENGINE_SCOPE, atomic_write, encoded, manifest, require, tree
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Maintainer command: freeze an inspected generator and install only identical/new copies.")
     parser.add_argument("command", choices=("freeze", "install", "package"))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     try:
         if args.command == "freeze":
-            # Seal only the engine; the host face (SKILL.md, agents/, evals/, ...) stays editable.
             files = {n: b for n, b in tree(root).items() if n.startswith(ENGINE_SCOPE)}
             junk = [n for n in files if "__pycache__" in n or n.endswith(".pyc")
                     or n.rsplit("/", 1)[-1] in (".DS_Store", "Thumbs.db", "desktop.ini")
@@ -32,7 +29,6 @@ def main():
                 os.replace(stage, target)
             write(encoded(manifest(files, "skill-generator")))
             try:
-                # A seal is only issued to an engine that passes its own self-evaluation.
                 from generate import self_evaluate
                 proof = self_evaluate()
             except Exception:
@@ -45,7 +41,6 @@ def main():
                       "known_bad_rejected": len(proof["known_bad"])}
         elif args.command == "package":
             require(args.out is not None, "package requires --out")
-            # Same bar as freeze: no archive leaves an engine that fails its own evals.
             from generate import self_evaluate
             proof = self_evaluate()
             result = {**zip_tree(root, args.out, "deterministic-skill-generator"),

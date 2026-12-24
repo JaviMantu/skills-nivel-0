@@ -1,11 +1,13 @@
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_paso import BLANK, FENCE, QUOTED, RITUALS, check as check_step, read  # noqa: E402
+from check_paso import BLANK, COMPACT, FENCE, QUOTED, RITUALS, check as check_step, input_names, mask, parts_of, read, spans  # noqa: E402
 
 MAX_NAME = 64
 MAX_DESCRIPTION = 1024
@@ -13,19 +15,21 @@ MAX_BODY_LINES = 500
 WHEN = re.compile(r'\b(se usa cuando|úsala cuando|úsalo cuando|usa esta skill cuando|use when|use it when|used when|'
                   r'use this skill when|use quando|use-a quando|usa-se quando|usada quando|use esta skill quando|'
                   r'utilise-la quand|utilisez-la quand|utilisée quand|à utiliser quand|à utiliser lorsque|'
-                  r'utilisez cette skill quand)\b', re.I)
+                  r'utilisez cette skill quand|usar cuando|usarl[ao] cuando|úsese cuando|usa esto cuando|utilizar cuando|utilízal[ao] cuando|cuándo usar(?:la|lo)?|'
+                  r'use this when|to be used when|when to use|invoke (?:it |this )?when|usar quando|utilizar quando|utilize quando|quando usar)\b', re.I)
 BOUNDARY = re.compile(r'\b(no sirve|no usar|no la uses|no lo uses|no es para|not for|do not use|don\'t use|não serve|'
                       r'pas pour)\b', re.I)
 PATH = re.compile(r'(?<![\w:/.])((?:\.\.?/)*(?:scripts|references|examples|evals|assets|fixtures)/[\w./-]*\w)(?![\w*])')
-STEP = re.compile(r'^(#{2,3})\s+(?:Paso\s+|Step\s+|Passo\s+|Etapa\s+)?(\d+)\b.*$', re.M)
-HEADING = re.compile(r'^(#{1,6})\s', re.M)
 FAILING = {'FAIL', 'NOT_RUN'}
 UNREADABLE = {'S0', 'S3'}
+CHILD_ENV = ('PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'SYSTEMROOT', 'PYTHONDONTWRITEBYTECODE')
 MAX_DEPTH = 64
-COMPACT = re.compile(r'^S: ', re.M)
-COMPACT_PARTS = {'who': r'(?m)^Who:', 'expected inputs': r'Expected inputs:', 'situation (S)': r'(?<![\w`])S: ',
-                 'purpose (P)': r'(?<![\w`])P: ', 'expectations (E)': r'(?<![\w`])E: ', 'context (C)': r'(?<![\w`])C: '}
-
+READING = 'evals/pasos-leidos.json'
+LEAVES = re.compile(r'\b(send|sends|sending|publish|publishes|publishing|pay|pays|paying|delete|deletes|deleting|deploy|deploys|deploying|erase|erases|refund|refunds|'
+                    r'(?:env[ií][aeo][sn]?|enviar\w*|enviár?|publ[ií]c(?:a|á|ar|as|an|o)|publ[ií]que\w*|(?:a?p[aá]g|b[oó]rr|elim[ií]n)(?:a|á|ar|ár|as|an|o)|a?p[aá]gue|b[oó]rre|elim[ií]ne|despli[eé]g\w+|despleg[aá]r?|exclu[ií]r?|implant[aáe]r?)'
+                    r'(?:(?:[mts]e|nos)?l[oae]s?|[mts]e|nos)?)\b', re.I)
+NOT_DONE = re.compile(r"\b(?:no|not|never|nunca|ni|nor|não|nem|without|sin|sem|don't)\s+(?:\w+\s+){0,2}$", re.I)
+SPOKEN = re.compile(r'«[^»\n]*»|[\w./-]+\.\w+')
 
 def frontmatter(text):
     m = re.match(r'^---\n(.*?)\n---\n?(.*)$', text, re.S)
@@ -84,7 +88,8 @@ def selftest_ok(folder):
 def run_selftest(folder):
     script = folder / 'scripts' / 'selftest.py'
     try:
-        p = subprocess.run([sys.executable, str(script.resolve())], cwd=folder.resolve(), capture_output=True, text=True, timeout=120)
+        p = subprocess.run([sys.executable, str(script.resolve())], cwd=folder.resolve(), capture_output=True, text=True, timeout=120,
+                           env={k: os.environ[k] for k in CHILD_ENV if k in os.environ})
     except subprocess.TimeoutExpired:
         return 'timed out after 120 s'
     return None if p.returncode == 0 else f'exit {p.returncode}: {(p.stdout + p.stderr).strip().splitlines()[-1:]}'
@@ -108,19 +113,11 @@ def audit_front(folder, fields):
         return findings + [('D1', 'empty description', 'say what it does, when to use it and when not')]
     if len(description) > MAX_DESCRIPTION or '<' in description or '>' in description:
         findings.append(('D2', f'description has {len(description)} characters or angle brackets', f'keep it under {MAX_DESCRIPTION} characters, no < >'))
-    if not WHEN.search(description):
+    if not WHEN.search(f"{description} {fields.get('when_to_use', '')}"):
         findings.append(('D3', 'description does not say when to use the skill', 'add «Se usa cuando …» with the words people say'))
     if not BOUNDARY.search(description):
         findings.append(('D4', 'description does not say when not to use it', 'add «No sirve para … (usa <otra skill>)»'))
     return findings
-
-
-def compact_problems(step):
-    missing = [f'missing part: {k}' for k, p in COMPACT_PARTS.items() if not re.search(p, step)]
-    line = re.search(r'Expected inputs:([^\n]*)', step)
-    declared = {n.strip() for n in BLANK.findall(line.group(1))} if line else set()
-    used = {n.strip() for n in BLANK.findall(step)}
-    return missing + [f'input without declaration in expected inputs: {{{{{n}}}}}' for n in sorted(used - declared)]
 
 
 def audit_body(folder, body):
@@ -137,48 +134,114 @@ def audit_body(folder, body):
     for ref in sorted(set(PATH.findall(body))):
         if not (folder / ref).exists():
             findings.append(('F1', f'{ref} is cited but does not exist', 'create it or remove the reference'))
-    steps = list(STEP.finditer(prose))
+    steps = spans(body)
     if not steps:
         findings.append(('P1', 'no numbered steps', 'write each step as ## 1 · <nombre>, with Entradas esperadas and SPEC'))
-    preamble = prose[:steps[0].start()] if steps else prose
-    for name in sorted({n.strip() for n in BLANK.findall(preamble)}):
+    for name in sorted({n.strip() for n in BLANK.findall(mask(body)[:steps[0][1]] if steps else prose)}):
         findings.append(('H1', f'input {{{{{name}}}}} is used outside a step, where nothing declares it',
                          'move it into the step that needs it and declare it in Entradas esperadas'))
-    for m in steps:
-        end = next((h.start() for h in HEADING.finditer(prose, m.end()) if len(h.group(1)) <= len(m.group(1))), len(prose))
-        step = prose[m.start():end]
-        problems = compact_problems(step) if COMPACT.search(step) else check_step(step, folder)
-        missing = [p[len('missing part: '):] for p in problems if p.startswith('missing part: ')]
-        if missing:
-            findings.append(('P2', f'step {m.group(2)} misses {", ".join(missing)}', 'rewrite the step with paso-a-prompt'))
-        findings.extend(('P3', f'step {m.group(2)}: {p}', 'rewrite the step with paso-a-prompt')
-                        for p in problems if not p.startswith('missing part: '))
-    return findings
+    wrong = [f for n, start, end in steps for f in audit_step(n, body[start:end], folder)]
+    texts = [body[start:end] for _, start, end in steps]
+    if steps and not wrong:
+        findings.append(reading(folder, texts))
+    return [(*f, None) for f in findings] + wrong
+
+
+def digest(steps):
+    return hashlib.sha256('\n'.join(' '.join(step.split()) for step in steps).encode('utf-8')).hexdigest()[:16]
+
+
+def reading(folder, steps):
+    name = reader(folder, steps)
+    if name:
+        return 'P4', f'no defect found in the steps ({len(steps)}); their reading is signed «{name}», and no script proves who signed', f'a person confirms with «{name}» that they read them'
+    row = json.dumps({'pasos': digest(steps), 'quien': '<name>'}, ensure_ascii=False)
+    return 'P4', f'no person has signed a reading of the steps as they are now ({len(steps)})', f'a person reads them and, if they hold, saves {row} in {READING}'
+
+
+def reader(folder, steps):
+    try:
+        row = json.loads(read(folder / READING)[0] or '')
+        name = ' '.join(row['quien'].split())
+        return name if row['pasos'] == digest(steps) and re.search(r'\w', name) and not name.startswith('<') else None
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return None
+
+
+def audit_step(number, step, folder):
+    problems = check_step(step, folder)
+    missing = [p[len('missing part: '):] for p in problems if p.startswith('missing part: ')]
+    findings = [('P2', f'step {number} misses {", ".join(missing)}', 'rewrite the step with paso-a-prompt', number)] if missing else []
+    return findings + [('P3', f'step {number}: {p}', 'rewrite the step with paso-a-prompt', number)
+                       for p in problems if not p.startswith('missing part: ')]
 
 
 def audit(folder, run=False):
     skill = folder / 'SKILL.md'
     if not skill.is_file():
-        return [('S1', 'SKILL.md not found', 'create SKILL.md at the root of the skill folder')]
+        return [('S1', 'SKILL.md not found', 'create SKILL.md at the root of the skill folder', None)]
     text, error = read(skill)
     if error:
-        return [('S3', error, 'save SKILL.md as UTF-8')]
+        return [('S3', error, 'save SKILL.md as UTF-8', None)]
     fields, body = frontmatter(text.replace('\r\n', '\n'))
     if fields is None:
-        return [('S2', 'no frontmatter', 'start SKILL.md with --- name: … description: … ---')]
+        return [('S2', 'no frontmatter', 'start SKILL.md with --- name: … description: … ---', None)]
     try:
         has_evals = evals_ok(folder)
     except RecursionError:
-        return [('S3', 'a JSON file in evals/ is nested too deep to read', 'rewrite it as a flat list of cases')]
-    findings = audit_front(folder, fields) + loose_colons(text.replace('\r\n', '\n')) + audit_body(folder, body)
+        return [('S3', 'a JSON file in evals/ or tests/ is nested too deep to read', 'rewrite it as a flat list of cases', None)]
+    findings = [(*f, None) for f in audit_front(folder, fields) + loose_colons(text.replace('\r\n', '\n'))] + audit_body(folder, body)
     if not (has_evals and selftest_ok(folder)):
-        findings.append(('E1', 'evals/ needs a case with «espera»: FAIL or NOT_RUN, and scripts/selftest.py must read evals/ and run a script of the skill',
-                         'add evals/ with a good case and a case with «espera»: «FAIL», and a selftest that imports or runs the script on them'))
+        findings.append(('E1', 'evals/ or tests/ needs a case with «espera»: FAIL or NOT_RUN, and scripts/selftest.py must name evals and run a script of the skill, or scripts/check.sh must call its selftest',
+                         'add evals/ with a good case and a case with «espera»: «FAIL», and a selftest that imports or runs the script on them', None))
     if run and (folder / 'scripts' / 'selftest.py').is_file():
         problem = run_selftest(folder)
         if problem:
-            findings.append(('E2', f'scripts/selftest.py fails: {problem}', 'fix the skill or its selftest until it exits 0'))
+            findings.append(('E2', f'scripts/selftest.py fails: {problem}', 'fix the skill or its selftest until it exits 0', None))
     return findings
+
+
+def leaving_verbs(step):
+    parts = parts_of(step)
+    named = '\n'.join(parts.get(k, '') for k in ('proposito', 'expectativas', 'salida', 'terminado', 'falta'))
+    text = SPOKEN.sub(' ', named if named.strip() else step)
+    return sorted({m.group(1).lower() for m in LEAVES.finditer(text) if not NOT_DONE.search(text[:m.start()])})
+
+
+def form_lines(folder, steps):
+    text, error = read(folder / 'SKILL.md')
+    fields, _ = frontmatter((text or '').replace('\r\n', '\n'))
+    if error or fields is None:
+        return ['form: nothing read, so no step was checked.']
+    compact = sum(bool(COMPACT.search(mask(step))) for _, step in steps)
+    inputs = sum(len(input_names(mask(step))) for _, step in steps)
+    lines = [f'form: SKILL.md read; steps: {len(steps)} ({len(steps) - compact} long, {compact} compact); inputs: {inputs}. This says how they are written, not that they work.']
+    if 'when_to_use' in fields:
+        lines.append('  when_to_use: only Claude Code reads it; other hosts read the description.')
+    return lines
+
+
+def executed_line(folder, ran, findings):
+    if not ran:
+        return 'executed: nothing; without --run no code of the skill runs, so its behaviour is not proven.'
+    if not (folder / 'scripts' / 'selftest.py').is_file() or any(f[0].startswith('S') for f in findings):
+        return 'executed: nothing; there was no scripts/selftest.py to run, so its behaviour is not proven.'
+    result = 'failed' if any(f[0] == 'E2' for f in findings) else 'exit 0'
+    return f'executed: scripts/selftest.py, {result}. It proves only the cases it brings.'
+
+
+def person_line(steps):
+    leaving = [f'step {n} ({", ".join(verbs)})' for n, step in steps for verbs in [leaving_verbs(step)] if verbs]
+    asked = f'{", ".join(leaving)}: does a person say yes before it leaves the machine or cannot be undone? ' if leaving else ''
+    return f'person: {asked}Whether each step asks for the right thing, says where its inputs come from and has an end that can be seen false.'
+
+
+def report(folder, findings, ran):
+    text = read(folder / 'SKILL.md')[0] or ''
+    body = frontmatter(text.replace('\r\n', '\n'))[1]
+    steps = [(n, body[start:end]) for n, start, end in spans(body)]
+    return [f'- {code} {problem}. Fix: {fix}.' for code, problem, fix, _ in findings] + [
+        *form_lines(folder, steps), executed_line(folder, ran, findings), person_line(steps)]
 
 
 def main(argv):
@@ -186,21 +249,21 @@ def main(argv):
     if len(args) != 1 or args[0] in ('-h', '--help'):
         print('usage: audit_skill.py <skill-folder> [--run] [--json]\n'
               '--run executes the skill\'s scripts/selftest.py: only for skills whose code you trust\n'
-              'exits 0 PASS, 1 FAIL, 2 NOT_RUN (folder missing, SKILL.md not UTF-8 or evals/ unreadable), 64 usage')
+              'exits 1 FAIL, 2 NOT_RUN (folder missing, SKILL.md not UTF-8, a JSON in evals/ or tests/ nested too deep, or only P4: no defect found, and a person has the last word), 64 usage; it never approves a skill')
         return 64
     folder = Path(args[0])
     if folder.is_dir():
         findings = audit(folder, run='--run' in argv)
     else:
-        findings = [('S0', f'folder not found: {folder}', 'pass the path of a skill folder')]
-    not_run = any(c in UNREADABLE for c, _, _ in findings)
+        findings = [('S0', f'folder not found: {folder}', 'pass the path of a skill folder', None)]
+    codes = {f[0] for f in findings}
+    not_run = bool(codes & UNREADABLE) or codes == {'P4'}
     if '--json' in argv:
-        print(json.dumps([{'code': c, 'problem': p, 'fix': f} for c, p, f in findings], ensure_ascii=False))
+        print(json.dumps([{'code': c, 'problem': p, 'fix': f, 'step': s} for c, p, f, s in findings], ensure_ascii=False))
     else:
-        print('verdict:', 'NOT_RUN' if not_run else 'FAIL' if findings else 'PASS')
-        for code, problem, fix in findings:
-            print(f'- {code} {problem}. Fix: {fix}.')
-    return 2 if not_run else 1 if findings else 0
+        print('verdict:', 'NOT_RUN' if not_run else 'FAIL')
+        print('\n'.join(report(folder, findings, '--run' in argv)))
+    return 2 if not_run else 1
 
 
 if __name__ == '__main__':

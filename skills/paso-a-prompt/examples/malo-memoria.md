@@ -7,6 +7,6 @@ S · Situación: el paso 1 dejó fuentes.json con los informes de la semana {{se
 P · Propósito: listar los riesgos típicos del sector {{sector}}.
 E · Expectativas:
 - Salida: riesgos.json, una lista con id, título y fuente de cada riesgo.
-- Terminado: cada riesgo de riesgos.json tiene fuente y cita de fuentes.json.
+- Terminado: riesgos.json tiene una fila por riesgo, con fuente y cita de fuentes.json.
 - Si falta un dato: anótalo en faltantes.
 C · Contexto: lees solo fuentes.json.

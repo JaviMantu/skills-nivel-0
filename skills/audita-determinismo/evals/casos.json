@@ -1,6 +1,15 @@
 [
-  {"caso": "skill buena", "carpeta": "fixtures/informe-semanal", "espera": "PASS", "codigos": []},
+  {"caso": "skill buena", "carpeta": "fixtures/informe-semanal", "espera": "NOT_RUN", "codigos": ["P4"]},
   {"caso": "skill con defectos", "carpeta": "fixtures/mala", "espera": "FAIL", "codigos": ["B2", "D3", "D4", "E1", "F1", "H1", "N1", "P2"]},
   {"caso": "sin frontmatter", "carpeta": "fixtures/sin-frontmatter", "espera": "FAIL", "codigos": ["S2"]},
-  {"caso": "carpeta que no existe", "carpeta": "fixtures/no-existe", "espera": "NOT_RUN", "codigos": ["S0"]}
+  {"caso": "carpeta que no existe", "carpeta": "fixtures/no-existe", "espera": "NOT_RUN", "codigos": ["S0"]},
+  {"caso": "paso compacto con sus partes y sin contenido", "carpeta": "fixtures/compacto-vacio", "antes": "PASS", "espera": "FAIL", "codigos": ["P3"]},
+  {"caso": "pasos compactos que nombran un archivo y no dicen nada", "carpeta": "fixtures/compacto-disimulado", "antes": "PASS", "espera": "FAIL", "codigos": ["P3"]},
+  {"caso": "terminado que no nombra ningún archivo", "carpeta": "fixtures/terminado-sin-archivo", "antes": "PASS", "espera": "NOT_RUN", "codigos": ["P4"]},
+  {"caso": "terminado que solo nombra rótulos", "carpeta": "fixtures/terminado-rotulos", "antes": "PASS", "espera": "NOT_RUN", "codigos": ["P4"]},
+  {"caso": "terminado que se apoya en una matriz sin nombre", "carpeta": "fixtures/terminado-deseo", "antes": "PASS", "espera": "NOT_RUN", "codigos": ["P4"]},
+  {"caso": "terminado que depende de un lector", "carpeta": "fixtures/terminado-lector", "antes": "PASS", "espera": "NOT_RUN", "codigos": ["P4"]},
+  {"caso": "entrada que es solo su nombre", "carpeta": "fixtures/entrada-sin-origen", "antes": "PASS", "espera": "FAIL", "codigos": ["P3"]},
+  {"caso": "entrada que nadie dice dónde está", "carpeta": "fixtures/entrada-sin-lugar", "antes": "PASS", "espera": "NOT_RUN", "codigos": ["P4"]},
+  {"caso": "pasos compactos completos en tres idiomas", "carpeta": "fixtures/compacto-completo", "espera": "NOT_RUN", "codigos": ["P4"]}
 ]

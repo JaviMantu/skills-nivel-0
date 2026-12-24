@@ -12,7 +12,8 @@ def check(work):
     if out.get("status") == "DEMOTED":
         return verdict(["the simplest sufficient level is a checklist: do not build a skill"])
     return verdict([] if out.get("status") == "COMPLETE" else out.get("gaps") or [str(out)[:300]],
-                   playback_sha256=out.get("playback_sha256"), assumptions=out.get("assumptions"))
+                   playback_sha256=out.get("playback_sha256"), assumptions=out.get("assumptions"),
+                   passed_under_mandate=out.get("passed_under_mandate"))
 
 if __name__ == "__main__":
     raise SystemExit(main("02-intent", check))

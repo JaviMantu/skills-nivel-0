@@ -1,0 +1,4 @@
+[
+  {"caso": "archivo con texto", "archivo": "evals/casos.json", "espera": "PASS"},
+  {"caso": "archivo que no existe", "archivo": "evals/no-existe.md", "espera": "NOT_RUN"}
+]

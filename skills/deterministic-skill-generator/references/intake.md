@@ -9,8 +9,9 @@ All commands print one JSON object; exit 0 on success, 1 with `{"status": "ERROR
 | Command | Does |
 |---|---|
 | `init --ledger DIR` | New ledger bound to the current question bank (`bank_sha256`) |
-| `next --ledger DIR` | Next turn: at most 3 asks (contradictions first, then bank order, then evidence), or `PLAYBACK`, `READY`, `DEMOTED` |
+| `next --ledger DIR` | Next turn: at most 3 asks (contradictions first, then bank order, then evidence) and `fill_first`, the open questions to fill without asking when the answer is already known; or `PLAYBACK`, `READY`, `DEMOTED` |
 | `answer --ledger DIR --id Q (--text T or --json J) [--basis user,document,assumption] [--state answered,unknown,not-applicable]` | Records an answer validated by the question's kind |
+| `answers --ledger DIR --from F` | Records many answers in one call, `{question: {value, basis, evidence, note, state}}`. With `evidence` and no `value`, it reads the value from that file, relative to `F`. One bad answer records none and names every problem |
 | `evidence --ledger DIR --id Q --file F --note N` | Copies the file to `DIR/evidence/` and binds its SHA-256 |
 | `contradiction --ledger DIR --ids a,b --note N` / `resolve --ledger DIR --id c1 --resolution R` | Tracks contradictions the interviewer noticed |
 | `status --ledger DIR` | The completeness gate: `gaps`, `confidence`, `assumptions` |
@@ -28,7 +29,7 @@ All commands print one JSON object; exit 0 on success, 1 with `{"status": "ERROR
 
 - A required question missing or `unknown`.
 - A required-evidence answer, or any answer with basis `document`, without an evidence file; an evidence file whose bytes changed.
-- More than 30% of required answers resting on `assumption`.
+- More than 30% of required answers resting on `assumption`, unless a mandate is live: then the person signs each one at step 10 ([mandate](mandate.md)).
 - Mechanical contradictions: a query both trigger and near-miss; `mechanics-only` with judgments listed (or a judgment level with none); a positive oracle input that does not fit the input example's shape; a negative oracle that reuses the positive input.
 - Any contradiction recorded and not resolved.
 - A playback that was not confirmed, or was confirmed before an answer changed (hash mismatch).
@@ -44,7 +45,7 @@ All commands print one JSON object; exit 0 on success, 1 with `{"status": "ERROR
 6. If a fact cannot be had now, record `unknown`; the gate keeps it as a named gap instead of inventing it.
 7. Ask only for what lives in the person's head (preferences, authority, private constraints); read the rest from evidence and files. More questions are not better: in the CToM ablation, forcing extra clarification lowered task scores ([theory of mind](theory-of-mind.md)).
 
-A complete request (all answers and files supplied at once) takes the fast path: record everything, play back once, confirm. [DOC]
+A complete request (all answers and files supplied at once) takes the fast path: record everything with `answers`, play back once, confirm. [DOC]
 
 ## From draft to build
 

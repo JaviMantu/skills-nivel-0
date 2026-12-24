@@ -3,7 +3,7 @@ import sys
 sys.dont_write_bytecode = True
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checks_common import built_package, child, digest, main, need, read_json, stage, verdict
+from checks_common import built_package, child, consent, digest, main, need, read_json, stage, verdict
 
 
 def check(work):
@@ -11,7 +11,10 @@ def check(work):
     code, verified = child(package, "verify")
     if code != 0:
         return verdict(["the package fails verify: run step 06 again"])
-    code, selftest = child(package, "selftest")
+    allowed = consent(package, verified)
+    if allowed is None:
+        return verdict(["this package is not the one reviewed and built with --allow-code: read its program and build again"])
+    code, selftest = child(package, "selftest", *allowed)
     findings = [] if code == 0 and selftest.get("status") == "PASS" else ["child selftest fails: %s" % str(selftest)[:300]]
     report_file = stage(work, "07-ci") / "test-report.json"
     if not report_file.exists():

@@ -3,7 +3,7 @@
  "mutants": [
   {
    "id": "no done",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.\n",
+   "old": "- Terminado: riesgos.json tiene una fila por riesgo, con su fuente y su cita, y ninguno viene de fuera de fuentes.json.\n",
    "new": "",
    "expect": "missing part: terminado",
    "categoria": "forma",
@@ -29,7 +29,7 @@
    "id": "bad who",
    "old": "Quién: modelo",
    "new": "Quién: el equipo",
-   "expect": "who must be persona, modelo or código",
+   "expect": "who must be person, model or code",
    "categoria": "forma",
    "critico": false
   },
@@ -50,46 +50,6 @@
    "critico": false
   },
   {
-   "id": "memory through context",
-   "old": "sale de la persona; por defecto",
-   "new": "sale del contexto general del modelo; por defecto",
-   "expect": "input filled from model memory: {{umbral}}",
-   "categoria": "fuente",
-   "critico": true
-  },
-  {
-   "id": "no origin",
-   "old": "sale de la persona; por defecto",
-   "new": "lo eliges bien; por defecto",
-   "expect": "input without origin: {{umbral}}",
-   "categoria": "fuente",
-   "critico": true
-  },
-  {
-   "id": "substring origin",
-   "old": "sale de la persona; por defecto",
-   "new": "estilo personalizado; por defecto",
-   "expect": "input without origin: {{umbral}}",
-   "categoria": "fuente",
-   "critico": true
-  },
-  {
-   "id": "no class",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona.",
-   "expect": "input without gap treatment: {{umbral}}",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
-   "id": "substring class",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona, impacto inferior.",
-   "expect": "input without gap treatment: {{umbral}}",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
    "id": "unused blank",
    "old": "- {{umbral}}:",
    "new": "- {{tono}}: sale de la persona; por defecto: neutro.\n- {{umbral}}:",
@@ -99,23 +59,23 @@
   },
   {
    "id": "vague done",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "old": "- Terminado: riesgos.json tiene una fila por riesgo, con su fuente y su cita, y ninguno viene de fuera de fuentes.json.",
    "new": "- Terminado: listo.",
-   "expect": "done is not checkable",
+   "expect": "terminado says nothing",
    "categoria": "forma",
    "critico": false
   },
   {
    "id": "done with a verb and nothing to look at",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "old": "- Terminado: riesgos.json tiene una fila por riesgo, con su fuente y su cita, y ninguno viene de fuera de fuentes.json.",
    "new": "- Terminado: el resultado está bien y es útil.",
-   "expect": "done is not checkable",
+   "expect": "terminado says nothing",
    "categoria": "forma",
    "critico": false
   },
   {
    "id": "empty done",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
+   "old": "- Terminado: riesgos.json tiene una fila por riesgo, con su fuente y su cita, y ninguno viene de fuera de fuentes.json.",
    "new": "- Terminado:",
    "expect": "missing part: terminado",
    "categoria": "forma",
@@ -130,34 +90,10 @@
    "critico": false
   },
   {
-   "id": "origin without a source",
-   "old": "sale de la persona; por defecto",
-   "new": "sale de algún lado; por defecto",
-   "expect": "input without origin: {{umbral}}",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
-   "id": "source without an origin",
-   "old": "sale de la persona; por defecto",
-   "new": "umbral.md; por defecto",
-   "expect": "input without origin: {{umbral}}",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
-   "id": "vague output",
-   "old": "- Salida: riesgos.json, una lista;",
-   "new": "- Salida: una lista bien hecha;",
-   "expect": "output does not say where",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
-   "id": "missing without action",
+   "id": "missing that says nothing",
    "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
-   "new": "- Si falta un dato: ok.",
-   "expect": "if data is missing says no action",
+   "new": "- Si falta un dato: lo que haga falta.",
+   "expect": "si falta un dato says nothing",
    "categoria": "forma",
    "critico": false
   },
@@ -178,38 +114,6 @@
    "critico": false
   },
   {
-   "id": "memory after a clause",
-   "old": "sale de la persona; por defecto",
-   "new": "sale de la persona; si no la da, la sabes de siempre; por defecto",
-   "expect": "input filled from model memory: {{umbral}}",
-   "categoria": "fuente",
-   "critico": true
-  },
-  {
-   "id": "done with «cada» and no object",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: revisa cada cosa con buen criterio y ya.",
-   "expect": "done is not checkable",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
-   "id": "done counting no artifact",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: pon 3 cosas en la respuesta ya ahora mismo.",
-   "expect": "done is not checkable",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
-   "id": "missing with «para» as preposition",
-   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
-   "new": "- Si falta un dato: no pasa nada para nadie, es normal.",
-   "expect": "if data is missing says no action",
-   "categoria": "forma",
-   "critico": false
-  },
-  {
    "id": "declaration without colon",
    "old": "- {{umbral}}:",
    "new": "- {{umbral}}",
@@ -218,36 +122,317 @@
    "critico": false
   },
   {
-   "id": "memory word inside a default",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona; por defecto: lo que sabes del sector.",
-   "expect": "input filled from model memory: {{umbral}}",
+   "id": "compact en: undeclared input",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3.",
+   "new": "P: list the risks at {{threshold}}; ranking belongs to step 3 {{otro}}.",
+   "expect": "input without declaration in expected inputs: {{otro}}",
    "categoria": "fuente",
    "critico": true
   },
   {
-   "id": "file named without a check",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: revisa fuentes.json con buen criterio, sin prisa.",
-   "expect": "done is not checkable",
+   "id": "compact en: empty end",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "`risks.json` has one row per risk, with its quote.",
+   "new": "it is good.",
+   "expect": "expectations (E) says nothing",
+   "categoria": "forma",
+   "critico": true
+  },
+  {
+   "id": "compact en: hollow end",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "`risks.json` has one row per risk, with its quote.",
+   "new": "every part is right.",
+   "expect": "expectations (E) says nothing",
+   "categoria": "forma",
+   "critico": true
+  },
+  {
+   "id": "compact en: no P",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3.\n",
+   "new": "\n",
+   "expect": "missing part: purpose (P)",
    "categoria": "forma",
    "critico": false
   },
   {
-   "id": "«y para» as a preposition",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona, y para el comité.",
-   "expect": "input without gap treatment: {{umbral}}",
+   "id": "compact en: bad who",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "Who: model.",
+   "new": "Who: the team.",
+   "expect": "who must be person, model or code",
    "categoria": "forma",
    "critico": false
+  },
+  {
+   "id": "compact es: undeclared input",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3.",
+   "new": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3 {{otro}}.",
+   "expect": "input without declaration in expected inputs: {{otro}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty end",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "`riesgos.json` tiene una fila por riesgo, con su cita.",
+   "new": "que quede bien.",
+   "expect": "expectations (E) says nothing",
+   "categoria": "forma",
+   "critico": true
+  },
+  {
+   "id": "compact es: hollow end",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "`riesgos.json` tiene una fila por riesgo, con su cita.",
+   "new": "cada parte queda bien.",
+   "expect": "expectations (E) says nothing",
+   "categoria": "forma",
+   "critico": true
+  },
+  {
+   "id": "compact es: no P",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3.\n",
+   "new": "\n",
+   "expect": "missing part: purpose (P)",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "compact es: bad who",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "Who: modelo.",
+   "new": "Who: el equipo.",
+   "expect": "who must be person, model or code",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "compact pt: undeclared input",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3.",
+   "new": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3 {{otro}}.",
+   "expect": "input without declaration in expected inputs: {{otro}}",
+   "categoria": "fuente",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty end",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "`riscos.json` tem uma linha por risco, com sua citação.",
+   "new": "que fique bom.",
+   "expect": "expectations (E) says nothing",
+   "categoria": "forma",
+   "critico": true
+  },
+  {
+   "id": "compact pt: hollow end",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "`riscos.json` tem uma linha por risco, com sua citação.",
+   "new": "cada parte fica certa e boa.",
+   "expect": "expectations (E) says nothing",
+   "categoria": "forma",
+   "critico": true
+  },
+  {
+   "id": "compact pt: no P",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3.\n",
+   "new": "\n",
+   "expect": "missing part: purpose (P)",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "compact pt: bad who",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "Who: modelo.",
+   "new": "Who: a equipe.",
+   "expect": "who must be person, model or code",
+   "categoria": "forma",
+   "critico": false
+  },
+  {
+   "id": "empty input",
+   "old": "- {{umbral}}: sale de la persona; por defecto: alto y medio.",
+   "new": "- {{umbral}}: lo que haga falta.",
+   "expect": "input says nothing: {{umbral}}",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "empty situation",
+   "old": "S · Situación: el paso 1 dejó fuentes.json con los informes de la semana {{semana}}, uno por equipo.",
+   "new": "S · Situación: hay algo.",
+   "expect": "situación says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "empty purpose",
+   "old": "P · Propósito: listar los riesgos con impacto {{umbral}}. No redactas ni priorizas: eso es el paso 3.",
+   "new": "P · Propósito: hacerlo bien.",
+   "expect": "propósito says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "empty output",
+   "old": "- Salida: riesgos.json, una lista; cada riesgo con id, título, impacto, fuente (archivo y página) y la cita textual que lo sostiene.",
+   "new": "- Salida: un buen resultado.",
+   "expect": "salida says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "empty context",
+   "old": "C · Contexto: lees solo fuentes.json. El paso 3 usa riesgos.json para redactar el informe del comité.",
+   "new": "C · Contexto: lo de siempre.",
+   "expect": "contexto says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact en: inputs that say nothing",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "{{week}} from step 1 (missing: back to step 1); {{threshold}} from the person (if empty: default: high)",
+   "new": "{{week}}; {{threshold}}",
+   "expect": "input says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact en: inputs without a name",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "{{week}} from step 1 (missing: back to step 1); {{threshold}} from the person (if empty: default: high)",
+   "new": "what is needed",
+   "expect": "input says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty S",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "S: `sources.json` has the reports of {{week}}",
+   "new": "S: there is something",
+   "expect": "situation (S) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty P",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3",
+   "new": "P: do it well",
+   "expect": "purpose (P) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact en: empty C",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "C: step 3 reads only that file",
+   "new": "C: as usual",
+   "expect": "context (C) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact es: inputs that say nothing",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "{{semana}} del paso 1 (si falta: vuelve al paso 1); {{umbral}} de la persona (vacío: por defecto: alto)",
+   "new": "{{semana}}; {{umbral}}",
+   "expect": "input says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact es: inputs without a name",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "{{semana}} del paso 1 (si falta: vuelve al paso 1); {{umbral}} de la persona (vacío: por defecto: alto)",
+   "new": "lo que haga falta",
+   "expect": "input says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty S",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "S: `fuentes.json` tiene los informes de {{semana}}",
+   "new": "S: hay algo",
+   "expect": "situation (S) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty P",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3",
+   "new": "P: hacerlo bien",
+   "expect": "purpose (P) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact es: empty C",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "C: el paso 3 lee solo ese archivo",
+   "new": "C: lo de siempre",
+   "expect": "context (C) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact pt: inputs that say nothing",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "{{semana}} do passo 1 (se faltar: volte ao passo 1); {{limite}} da pessoa (vazio: por padrão: alto)",
+   "new": "{{semana}}; {{limite}}",
+   "expect": "input says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact pt: inputs without a name",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "{{semana}} do passo 1 (se faltar: volte ao passo 1); {{limite}} da pessoa (vazio: por padrão: alto)",
+   "new": "o que for necessário",
+   "expect": "input says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty S",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "S: `fontes.json` tem os relatórios de {{semana}}",
+   "new": "S: há algo",
+   "expect": "situation (S) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty P",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3",
+   "new": "P: fazer tudo certo",
+   "expect": "purpose (P) says nothing",
+   "categoria": "vacío",
+   "critico": true
+  },
+  {
+   "id": "compact pt: empty C",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "C: o passo 3 lê só esse arquivo",
+   "new": "C: o de sempre",
+   "expect": "context (C) says nothing",
+   "categoria": "vacío",
+   "critico": true
   }
  ],
  "still_pass": [
-  {
-   "id": "negated memory",
-   "old": "sale de la persona; por defecto",
-   "new": "sale de la persona, nunca de la memoria del modelo; por defecto"
-  },
   {
    "id": "quoted ritual",
    "old": "lees solo fuentes.json.",
@@ -269,99 +454,81 @@
    "new": "**Quién:** modelo"
   },
   {
-   "id": "origin file named general",
-   "old": "sale de la persona; por defecto",
-   "new": "sale de datos/general.md; por defecto"
-  },
-  {
-   "id": "origin file named modelo",
-   "old": "sale de la persona; por defecto",
-   "new": "sale de modelo.json; por defecto"
-  },
-  {
-   "id": "done as one per item",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: riesgos.json tiene una línea por cada riesgo citado."
-  },
-  {
-   "id": "done as exit code",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: el script de cifras sale con 0 sobre riesgos y fuentes."
-  },
-  {
-   "id": "missing that stops",
-   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
-   "new": "- Si falta un dato: muestra el mensaje y para."
-  },
-  {
-   "id": "missing that asks and stops",
-   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
-   "new": "- Si falta un dato: pregunta «¿Cuál falta?» y para."
-  },
-  {
-   "id": "origin «se infiere de»",
-   "old": "sale de la persona; por defecto",
-   "new": "se infiere de fuentes.json, campo umbral; por defecto"
-  },
-  {
-   "id": "origin «viene del»",
-   "old": "sale de la persona; por defecto",
-   "new": "viene del paso 1, campo umbral; por defecto"
-  },
-  {
-   "id": "origin «lo da la persona»",
-   "old": "sale de la persona; por defecto",
-   "new": "lo da la persona; por defecto"
-  },
-  {
-   "id": "gap treated by «indaga en»",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona; si es hueco, indaga en fuentes.json, campo umbral."
-  },
-  {
-   "id": "class «responde estado: error y para»",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona. Si no la da, responde estado: error y para."
-  },
-  {
-   "id": "class «usa el de la sesión»",
-   "old": "sale de la persona; por defecto: alto y medio.",
-   "new": "sale de la persona; si no la da, usa el de la sesión."
-  },
-  {
-   "id": "default with «general»",
-   "old": "por defecto: alto y medio.",
-   "new": "por defecto: alcance general."
-  },
-  {
-   "id": "default with «modelo»",
-   "old": "por defecto: alto y medio.",
-   "new": "por defecto: el modelo de negocio base."
-  },
-  {
-   "id": "default with «conocimiento»",
-   "old": "por defecto: alto y medio.",
-   "new": "por defecto: conocimiento previo del cliente."
-  },
-  {
-   "id": "short done with a file",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: `riesgos.json` existe."
-  },
-  {
-   "id": "short done with an exit code",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: sale con 0."
-  },
-  {
    "id": "done with a table",
-   "old": "- Terminado: cada riesgo de riesgos.json tiene fuente y cita, y ninguno viene de fuera de fuentes.json.",
-   "new": "- Terminado: cada riesgo aparece en la tabla de la respuesta, con «sin problema» si no tiene ninguno."
+   "old": "- Terminado: riesgos.json tiene una fila por riesgo, con su fuente y su cita, y ninguno viene de fuera de fuentes.json.",
+   "new": "- Terminado: la tabla de la respuesta tiene una fila por riesgo, con «sin problema» si no tiene ninguno."
   },
   {
-   "id": "missing with «ponlo en»",
-   "old": "- Si falta un dato: no lo inventes; anótalo en faltantes con la pregunta que lo resolvería.",
-   "new": "- Si falta un dato: no lo inventes; ponlo en las preguntas abiertas."
+   "id": "compact en: a group shares its origin",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "{{week}} from step 1 (missing: back to step 1); {{threshold}} from the person (if empty: default: high)",
+   "new": "{{week}} and {{threshold}} from steps 1 and 4 (missing: back to step 1)"
+  },
+  {
+   "id": "compact en: a declared input used nowhere",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "P: list the risks at {{threshold}}; ranking belongs to step 3.",
+   "new": "P: list the risks at 1; ranking belongs to step 3."
+  },
+  {
+   "id": "compact en: a command with its result",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "`risks.json` has one row per risk, with its quote.",
+   "new": "`make check: PASS`."
+  },
+  {
+   "id": "compact es: a group shares its origin",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "{{semana}} del paso 1 (si falta: vuelve al paso 1); {{umbral}} de la persona (vacío: por defecto: alto)",
+   "new": "{{semana}} y {{umbral}} de los pasos 1 y 4 (si falta: vuelve al paso 1)"
+  },
+  {
+   "id": "compact es: a declared input used nowhere",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "P: listar los riesgos de nivel {{umbral}}; ordenarlos es del paso 3.",
+   "new": "P: listar los riesgos de nivel 1; ordenarlos es del paso 3."
+  },
+  {
+   "id": "compact es: a command with its result",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "`riesgos.json` tiene una fila por riesgo, con su cita.",
+   "new": "`make check: PASS`."
+  },
+  {
+   "id": "compact pt: a group shares its origin",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "{{semana}} do passo 1 (se faltar: volte ao passo 1); {{limite}} da pessoa (vazio: por padrão: alto)",
+   "new": "{{semana}} e {{limite}} dos passos 1 e 4 (se faltar: volte ao passo 1)"
+  },
+  {
+   "id": "compact pt: a declared input used nowhere",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "P: listar os riscos de nível {{limite}}; ordenar é do passo 3.",
+   "new": "P: listar os riscos de nível 1; ordenar é do passo 3."
+  },
+  {
+   "id": "compact pt: a command with its result",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "`riscos.json` tem uma linha por risco, com sua citação.",
+   "new": "`make check: PASS`."
+  },
+  {
+   "id": "compact en: one empty input next to another that says something",
+   "base": "examples/bueno-compacto-en.md",
+   "old": "{{threshold}} from the person (if empty: default: high)",
+   "new": "{{threshold}}"
+  },
+  {
+   "id": "compact es: one empty input next to another that says something",
+   "base": "examples/bueno-compacto-es.md",
+   "old": "{{umbral}} de la persona (vacío: por defecto: alto)",
+   "new": "{{umbral}}"
+  },
+  {
+   "id": "compact pt: one empty input next to another that says something",
+   "base": "examples/bueno-compacto-pt.md",
+   "old": "{{limite}} da pessoa (vazio: por padrão: alto)",
+   "new": "{{limite}}"
   }
  ]
 }

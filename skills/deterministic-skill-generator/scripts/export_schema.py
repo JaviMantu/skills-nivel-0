@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Maintainer exporter for the structural JSON Schema; runtime also checks graph/refs."""
 import json
 from pathlib import Path
 
@@ -15,7 +14,6 @@ def build():
     name = {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "maxLength": 63}
     strings = {"type": "array", "items": text, "uniqueItems": True}
     mapping = {"type": "object", "additionalProperties": text}
-    # Input/response schemas implement a documented closed subset, checked by schema_check.
     data_schema = {"type": "object", "required": ["type"], "properties": {
         "type": {"enum": ["object", "array", "string", "integer", "number", "boolean", "null"]},
         "properties": {"type": "object"}, "required": strings,
@@ -63,7 +61,6 @@ def build():
 
 
 def build_ledger():
-    """Intake ledger (documentation of what scripts/intake.py check_ledger enforces)."""
     text = {"type": "string", "minLength": 1}
     sha = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
     answer = object_schema({"state": {"enum": ["answered", "unknown", "not-applicable"]},
@@ -88,7 +85,6 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         for target, schema in targets.items():
             text = json.dumps(schema, ensure_ascii=False, indent=2) + "\n"
-            # Drift gate: each published schema must be exactly what this exporter produces.
             if not target.is_file() or target.read_text(encoding="utf-8") != text:
                 print("FAIL schemas/%s drifted from export_schema.py; run it and re-freeze" % target.name)
                 sys.exit(1)

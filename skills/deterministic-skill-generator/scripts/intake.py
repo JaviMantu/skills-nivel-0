@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
-"""Intake front stage of the generator: a ledger that decides question order, completeness and
-what is missing, then drafts spec.json. The model asks and interprets; this script decides."""
 import sys
 sys.dont_write_bytecode = True
 from pathlib import Path
-# Works under `python3 -I`, which drops the script folder from sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import copy
@@ -14,7 +11,8 @@ import re
 import shutil
 import tempfile
 
-from runtime import (ENGINE_SCOPE, HOST_FACE, JUDGMENT_MARKER, atomic_write, digest, encoded, keys,
+import mandate
+from runtime import (ENGINE_SCOPE, HOST_FACE, JUDGMENT_MARKER, absolute, atomic_write, digest, encoded, keys,
                      loads, local_file, relative, require, safe_name, validate, verify)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,8 +22,13 @@ TAGS = {"user": "[USER]", "document": "[DOC]", "assumption": "[ASSUMPTION]"}
 STATES = ("answered", "unknown", "not-applicable")
 KINDS = ("text", "name", "list", "object", "enum", "oracle-positive", "oracle-negative")
 JUDGMENT_LEVELS = ("mechanics+judgment", "mechanics+judgment+code")
-PER_TURN = 3              # discovery practice: a few blocking questions per turn, never a questionnaire
+PER_TURN = 3
 MAX_ASSUMPTION_RATIO = 0.3
+FILL_FIRST = ("Before asking, record in one call to `answers` every fill_first item that the person already said or their files "
+              "show, each with its basis and file. ")
+ASK_REST = "Then ask only the asks that remain."
+UNDER_MANDATE = ("A mandate is live: do not stop to ask. Record the rest with basis assumption; the person signs every "
+                 "assumption once, at step 10. An example that you wrote is an assumption too: attach it with a note that says so.")
 ERRORS = (ValueError, OSError, TypeError, KeyError, IndexError)
 
 
@@ -69,7 +72,6 @@ def check_value(q, v):
 
 
 def check_ledger(led, items, bank_sha):
-    """Structure only; what is missing or contradictory is assess()'s job."""
     keys(led, ("format", "kind", "bank_sha256", "answers", "evidence", "contradictions", "playback_confirmed", "history"))
     require(type(led["format"]) is int and led["format"] == 1 and led["kind"] == "dsg-intake-ledger", "Invalid ledger")
     require(led["bank_sha256"] == bank_sha, "Ledger was made with another question bank; start a new intake")
@@ -111,7 +113,7 @@ def check_ledger(led, items, bank_sha):
 
 
 def load(ledger_dir):
-    d = Path(ledger_dir).absolute()
+    d = absolute(ledger_dir)
     require(not d.resolve().is_relative_to(ROOT.resolve()), "The ledger must live outside the generator")
     items, sha = bank()
     led = loads(local_file(d, "ledger.json").read_bytes())
@@ -120,8 +122,7 @@ def load(ledger_dir):
 
 
 def write_file(path, data, replace=False):
-    """Unique staging avoids following fixed temporary symlinks; exports never clobber."""
-    path = Path(path).absolute()
+    path = absolute(path)
     require(not path.resolve().is_relative_to(ROOT.resolve()), "Output inside the generator")
     require(not any(p.is_symlink() for p in (path, *path.parents)), "Symlink destination")
     if path.exists():
@@ -136,7 +137,6 @@ def write_file(path, data, replace=False):
         if replace:
             os.replace(temporary, path)
         else:
-            # link is an atomic no-clobber commit if another writer took the path.
             os.link(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -155,7 +155,6 @@ def value(led, qid):
 
 
 def infer_schema(v):
-    """Closed input_schema from one real example: every field required, untrusted text bounded."""
     if isinstance(v, bool):
         return {"type": "boolean"}
     if isinstance(v, int):
@@ -212,12 +211,33 @@ def render(led, items, template):
     return text
 
 
+def playback_bytes(led, items):
+    return render(led, items, "assets/intake/playback.md.tpl").encode("utf-8")
+
+
 def playback_sha(led, items):
-    return digest(render(led, items, "assets/intake/playback.md.tpl").encode("utf-8"))
+    return digest(playback_bytes(led, items))
+
+
+def mandate_state(d, content):
+    if d.parent.name != "02-intent":
+        return False, None
+    work = d.parent.parent
+    path = work / "approvals" / mandate.PLAYBACK
+    record = loads(path.read_bytes()) if path.is_file() else None
+    accepted = record is not None and mandate.refusal(record, content, work) is None
+    return mandate.live(work)[0] is not None, record["mandate"] if accepted else None
+
+
+def ratio_gap(led, required):
+    assumed = [q["id"] for q in required if (led["answers"].get(q["id"]) or {}).get("basis") == "assumption"]
+    if len(assumed) <= MAX_ASSUMPTION_RATIO * len(required):
+        return assumed, []
+    return assumed, ["Assumption ratio %d/%d exceeds %.1f: confirm %s" % (
+        len(assumed), len(required), MAX_ASSUMPTION_RATIO, ", ".join(assumed))]
 
 
 def assess(d, led, items):
-    """The completeness gate: every gap is named so the next turn asks exactly for it."""
     gaps = []
     required = [q for q in items if q["required"]]
     for q in items:
@@ -237,11 +257,13 @@ def assess(d, led, items):
                 intact = False
             if not intact:
                 gaps.append("Evidence changed or missing: " + e["file"])
-    assumed = [q["id"] for q in required if (led["answers"].get(q["id"]) or {}).get("basis") == "assumption"]
-    if len(assumed) > MAX_ASSUMPTION_RATIO * len(required):
-        gaps.append("Assumption ratio %d/%d exceeds %.1f: confirm %s" % (len(assumed), len(required),
-                                                                          MAX_ASSUMPTION_RATIO, ", ".join(assumed)))
-    # Mechanical contradictions: found by rule, so no interviewer can miss them.
+    content = playback_bytes(led, items)
+    current = digest(content)
+    confirmed = led["playback_confirmed"] == current
+    live, passed = mandate_state(d, content)
+    assumed, over = ratio_gap(led, required)
+    if not (passed or live and not confirmed):
+        gaps += over
     triggers, misses = value(led, "triggers") or [], value(led, "near_misses") or []
     for query in sorted(set(triggers) & set(misses)):
         gaps.append("contradiction: a query is both trigger and near-miss: " + query)
@@ -268,8 +290,7 @@ def assess(d, led, items):
         if not c["resolution"]:
             gaps.append("Unresolved contradiction %s (%s): %s" % (c["id"], ", ".join(c["between"]), c["note"]))
     blocking = list(gaps)
-    current = playback_sha(led, items)
-    if led["playback_confirmed"] != current:
+    if not (confirmed or passed):
         gaps.append("playback not confirmed for current ledger" + (" (stale: answers changed after confirmation)"
                                                                   if led["playback_confirmed"] else ""))
     answered = [q for q in required if (led["answers"].get(q["id"]) or {}).get("state") == "answered"]
@@ -277,6 +298,7 @@ def assess(d, led, items):
     status = "DEMOTED" if level == "checklist-only" else ("COMPLETE" if not gaps else "INCOMPLETE")
     return {"status": status, "gaps": gaps, "blocking_before_playback": blocking, "required": len(required),
             "answered": len(answered), "assumptions": assumed, "playback_sha256": current,
+            "mandate_live": live, "passed_under_mandate": passed,
             "confidence": round(len(grounded) / len(required), 2)}
 
 
@@ -299,7 +321,9 @@ def next_turn(d, led, items):
             asks.append({"type": "evidence", "id": q["id"], "ask": "Attach the document or file behind this answer.",
                          "why": q["why"]})
     if asks:
-        return {"status": "ASK", "asks": asks[:PER_TURN], "remaining": max(0, len(asks) - PER_TURN),
+        unasked = [{"id": q["id"], "kind": q["kind"], "about": q["ask"]} for q in items if q["id"] not in led["answers"]]
+        return {"status": "ASK", "fill_first": unasked, "say": FILL_FIRST + (UNDER_MANDATE if state["mandate_live"] else ASK_REST),
+                "asks": asks[:PER_TURN], "remaining": max(0, len(asks) - PER_TURN),
                 "confidence": state["confidence"]}
     if state["status"] != "COMPLETE":
         return {"status": "PLAYBACK", "say": "Run `playback`, read it back, and `confirm` its sha256 only if the person "
@@ -326,7 +350,6 @@ def to_spec(d, led, items, out):
     require(not state["gaps"], "Intake incomplete: " + "; ".join(state["gaps"]))
     spec = loads(local_file(ROOT, "assets/intake/spec-skeleton.json").read_bytes())
     level, positive, negative = value(led, "simplest_level"), value(led, "oracle_positive"), value(led, "oracle_negative")
-    # Theory of mind rides on the markers, so the spec author meets each obligation where it applies.
     minds = ""
     if level in JUDGMENT_LEVELS:
         minds = "; each checkpoint's context carries what todo.json minds.model says the executing model lacks"
@@ -362,7 +385,6 @@ def to_spec(d, led, items, out):
 
 
 def fill(spec_file, judgments):
-    """Apply judgment answers; a judgment may only replace a TODO(judgment) field, never mechanics."""
     spec_file = Path(spec_file).absolute()
     require(not spec_file.resolve().is_relative_to(ROOT.resolve()), "The spec must live outside the generator")
     spec = loads(local_file(spec_file.parent, spec_file.name).read_bytes())
@@ -393,7 +415,6 @@ def slug(heading):
 
 
 def check_graph(graph, root=ROOT):
-    """Every concept, stage and gate points at something that exists; no engine file is orphaned."""
     keys(graph, ("format", "nodes", "edges"))
     byid = {}
     for n in graph["nodes"]:
@@ -404,7 +425,7 @@ def check_graph(graph, root=ROOT):
         byid[n["id"]] = n
         relative(n["file"])
         if n["file"] == "SKILL.md" or n["file"].startswith(HOST_FACE):
-            continue  # host face: hosts may adapt it, so only its location is checked
+            continue
         require(n["file"].startswith(ENGINE_SCOPE), "Graph node outside the engine and host face: " + n["id"])
         try:
             target = local_file(root, n["file"])
@@ -444,7 +465,6 @@ def run_fixture_ops(target, ops, folder=None):
 
 
 def self_evaluate_writes(working):
-    """Replay observed write-boundary regressions with synthetic fixtures only."""
     folder = working / "intake-write-guards"
     folder.mkdir()
     sentinel = folder / "valuable.txt"
@@ -495,7 +515,6 @@ def self_evaluate_writes(working):
 
 
 def self_evaluate_intake(working):
-    """Intake evals with the generator's strictness: a full positive run plus one known-bad per gate."""
     from generate import build_skill
     demo = ROOT / "tests/intake/demo"
     graph = loads(local_file(ROOT, "references/graph.json").read_bytes())
@@ -504,7 +523,6 @@ def self_evaluate_intake(working):
         ledger = working / "intake" / name / "ledger"
         shutil.copytree(demo / "ledger", ledger)
         return ledger
-    # Positive: complete ledger -> identical drafts -> filled spec -> BUILT_VERIFIED child.
     ledger = fresh("positive")
     d, led, items = load(ledger)
     require(next_turn(d, led, items)["status"] == "READY", "Complete demo ledger is not READY")
@@ -518,7 +536,6 @@ def self_evaluate_intake(working):
     name = loads((a / "spec.json").read_bytes())["name"]
     built = build_skill(a / "spec.json", working / "intake/positive/out" / name)
     require(built["status"] == "BUILT_VERIFIED", "Intake demo did not build")
-    # Order is decided by the ledger: drop the first answer and it is the first question again.
     probe = copy.deepcopy(led)
     del probe["answers"]["purpose"]
     first = next_turn(d, probe, items)["asks"][0]
@@ -556,19 +573,73 @@ def self_evaluate_intake(working):
                                             "cases": built["behavioral_cases"]}}, negatives
 
 
+def attach(d, led, qid, document):
+    source, note = document
+    data = local_file(source.parent.resolve(), source.name).read_bytes()
+    listed = led["evidence"].setdefault(qid, [])
+    same = [e for e in listed if e["sha256"] == digest(data)]
+    if same:
+        return same[0]
+    rel = "evidence/%s-%d%s" % (qid, len(listed) + 1, re.sub(r"[^a-z0-9.]", "", source.suffix.lower())[:10])
+    write_file(d / rel, data)
+    listed.append({"file": rel, "sha256": digest(data), "note": note})
+    return listed[-1]
+
+
+def answer_from(q, given, folder):
+    keys(given, (), ("value", "basis", "evidence", "note", "state"))
+    source = folder / given["evidence"] if "evidence" in given else None
+    if source is not None:
+        local_file(source.parent.resolve(), source.name)
+    if given.get("state", "answered") != "answered":
+        require("value" not in given and given["state"] in STATES, "a state without a value is unknown or not-applicable")
+        require(given["state"] == "unknown" or not q["required"], "not-applicable only for optional questions")
+        return {"state": given["state"], "basis": None, "value": None}, source
+    require("value" in given or source is not None, "give a value or an evidence file that holds it")
+    found = given["value"] if "value" in given else source.read_bytes().decode("utf-8")
+    if "value" not in given and q["kind"] not in ("text", "name"):
+        found = loads(found.encode("utf-8"))
+    check_value(q, found)
+    basis = given.get("basis", "document" if source is not None else "user")
+    require(basis in BASES, "basis is one of " + ", ".join(BASES))
+    require(basis != "document" or source is not None, "basis document needs its evidence file")
+    return {"state": "answered", "basis": basis, "value": found}, source
+
+
+def answers(d, led, items, source):
+    given = loads(source.read_bytes())
+    require(isinstance(given, dict) and given, "Give {question id: {value, basis, evidence}}")
+    byid, ready, problems = {q["id"]: q for q in items}, {}, []
+    for qid, one in given.items():
+        try:
+            require(qid in byid, "unknown question")
+            ready[qid] = answer_from(byid[qid], one, source.absolute().parent)
+        except ERRORS as exc:
+            problems.append("%s: %s" % (qid, exc))
+    require(not problems, "Nothing recorded. " + "; ".join(problems))
+    (d / "evidence").mkdir(exist_ok=True)
+    for qid, (record, evidence) in ready.items():
+        led["answers"][qid] = record
+        if evidence is not None:
+            attach(d, led, qid, (evidence, given[qid].get("note", evidence.name)))
+    save(d, led, "answers", ids=sorted(ready))
+    return {"status": "RECORDED", "ids": sorted(ready), "next": next_turn(d, led, items)}
+
+
 def confirm(d, led, items, sha):
     state = assess(d, led, items)
-    require(not state["blocking_before_playback"], "Cannot confirm playback while gaps remain: " +
-            "; ".join(state["blocking_before_playback"]))
+    blocking = state["blocking_before_playback"]
+    blocking += [g for g in ratio_gap(led, [q for q in items if q["required"]])[1] if g not in blocking]
+    require(not blocking, "Cannot confirm playback while gaps remain: " + "; ".join(blocking))
     require(sha == state["playback_sha256"], "Playback hash does not match the current ledger; render it again")
     led["playback_confirmed"] = sha
     return {"status": "CONFIRMED", "playback_sha256": sha}
 
 
 def cli():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Intake front stage of the generator: a ledger that decides question order, completeness and what is missing, then drafts spec.json. The model asks and interprets; this script decides.")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "next", "status", "playback", "procedure", "answer", "evidence", "contradiction",
+    for name in ("init", "next", "status", "playback", "procedure", "answer", "answers", "evidence", "contradiction",
                  "resolve", "confirm", "to-spec"):
         p = sub.add_parser(name)
         p.add_argument("--ledger", type=Path, required=True)
@@ -582,6 +653,8 @@ def cli():
         if name == "evidence":
             p.add_argument("--file", type=Path, required=True)
             p.add_argument("--note", required=True)
+        if name == "answers":
+            p.add_argument("--from", dest="source", type=Path, required=True, metavar="ANSWERS_JSON")
         if name == "contradiction":
             p.add_argument("--ids", required=True)
             p.add_argument("--note", required=True)
@@ -606,7 +679,7 @@ def cli():
         elif args.command == "fill":
             result = fill(args.spec, loads(args.judgments.read_bytes()))
         elif args.command == "init":
-            d = args.ledger.absolute()
+            d = absolute(args.ledger)
             require(not d.resolve().is_relative_to(ROOT.resolve()), "The ledger must live outside the generator")
             require(not any(p.is_symlink() for p in (d, *d.parents)), "Symlink destination")
             require(not (d / "ledger.json").exists(), "Ledger exists; resume it or choose a new folder")
@@ -644,18 +717,12 @@ def cli():
                 result = {"status": "RECORDED", "id": args.id, "next": next_turn(d, led, items)}
             elif args.command == "evidence":
                 require(args.id in byid, "Unknown question: " + args.id)
-                source = args.file.absolute()
-                source = local_file(source.parent, source.name)
-                listed = led["evidence"].setdefault(args.id, [])
-                suffix = re.sub(r"[^a-z0-9.]", "", source.suffix.lower())[:10]
-                rel = "evidence/%s-%d%s" % (args.id, len(listed) + 1, suffix)
-                data = source.read_bytes()
                 (d / "evidence").mkdir(exist_ok=True)
-                require(not (d / rel).exists(), "Evidence slot taken: " + rel)
-                write_file(d / rel, data)
-                listed.append({"file": rel, "sha256": digest(data), "note": args.note})
+                kept = attach(d, led, args.id, (args.file, args.note))
                 save(d, led, "evidence", id=args.id)
-                result = {"status": "RECORDED", "file": rel, "sha256": digest(data)}
+                result = {"status": "RECORDED", "file": kept["file"], "sha256": kept["sha256"]}
+            elif args.command == "answers":
+                result = answers(d, led, items, args.source)
             elif args.command == "contradiction":
                 cid = "c%d" % (len(led["contradictions"]) + 1)
                 led["contradictions"].append({"id": cid, "between": args.ids.split(","), "note": args.note, "resolution": None})

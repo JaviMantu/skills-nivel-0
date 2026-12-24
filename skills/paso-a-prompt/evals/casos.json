@@ -1,9 +1,18 @@
 [
-  {"caso": "paso bueno de riesgos", "archivo": "examples/bueno-riesgos.md", "espera": "PASS"},
-  {"caso": "paso bueno en inglés", "archivo": "examples/bueno-en.md", "espera": "PASS"},
-  {"caso": "paso bueno en portugués", "archivo": "examples/bueno-pt.md", "espera": "PASS"},
-  {"caso": "paso bueno de código", "archivo": "examples/bueno-codigo.md", "espera": "PASS"},
-  {"caso": "hueco que sale de la memoria", "archivo": "examples/malo-memoria.md", "espera": "FAIL", "hallazgo": "input filled from model memory: {{sector}}"},
-  {"caso": "hueco que sale de la memoria, en portugués", "archivo": "examples/malo-memoria-pt.md", "espera": "FAIL", "hallazgo": "input filled from model memory: {{setor}}"},
-  {"caso": "paso en prosa", "archivo": "examples/malo-vago.md", "espera": "FAIL", "hallazgo": "missing part: entradas esperadas"}
+  {"caso": "paso bueno de riesgos", "archivo": "examples/bueno-riesgos.md", "espera": "NOT_RUN"},
+  {"caso": "paso bueno en inglés", "archivo": "examples/bueno-en.md", "espera": "NOT_RUN"},
+  {"caso": "paso bueno en portugués", "archivo": "examples/bueno-pt.md", "espera": "NOT_RUN"},
+  {"caso": "paso bueno de código", "archivo": "examples/bueno-codigo.md", "espera": "NOT_RUN"},
+  {"caso": "hueco que sale de la memoria: lo juzga una persona", "archivo": "examples/malo-memoria.md", "espera": "NOT_RUN"},
+  {"caso": "hueco que sale de la memoria, en portugués: lo juzga una persona", "archivo": "examples/malo-memoria-pt.md", "espera": "NOT_RUN"},
+  {"caso": "paso en prosa", "archivo": "examples/malo-vago.md", "espera": "FAIL", "hallazgo": "missing part: entradas esperadas"},
+  {"caso": "paso compacto completo (en)", "archivo": "examples/bueno-compacto-en.md", "espera": "NOT_RUN"},
+  {"caso": "paso compacto completo (es)", "archivo": "examples/bueno-compacto-es.md", "espera": "NOT_RUN"},
+  {"caso": "paso compacto completo (pt)", "archivo": "examples/bueno-compacto-pt.md", "espera": "NOT_RUN"},
+  {"caso": "paso compacto cuyo script dice qué falta y cómo arreglarlo", "archivo": "examples/bueno-compacto-cierre.md", "espera": "NOT_RUN"},
+  {"caso": "paso compacto que pide el dato que falta o corre la orden que lo crea", "archivo": "examples/bueno-compacto-falta.md", "espera": "NOT_RUN"},
+  {"caso": "paso compacto con sus partes y sin contenido", "archivo": "examples/malo-compacto-vacio.md", "espera": "FAIL", "hallazgo": "expectations (E) says nothing"},
+  {"caso": "paso compacto de código sin comando", "archivo": "examples/malo-compacto-codigo.md", "espera": "FAIL", "hallazgo": "a code step must name the script or command it runs"},
+  {"caso": "paso largo con sus partes y sin contenido", "archivo": "examples/malo-largo-vacio.md", "espera": "FAIL", "hallazgo": "input says nothing: {{semana}}"},
+  {"caso": "paso largo sin contenido, en portugués", "archivo": "examples/malo-largo-vacio-pt.md", "espera": "FAIL", "hallazgo": "input says nothing: «- o que for necessário.»"}
 ]
